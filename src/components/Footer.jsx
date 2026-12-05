@@ -30,7 +30,17 @@ export default function Footer({ lang = "pt", customConfig = null }) {
   }, [customConfig]);
 
   return (
-    <footer className="bg-teal-950 text-teal-100 border-t border-teal-900">
+    <footer className="bg-teal-950 text-teal-100">
+      {/* Faixa Quadriculada Oficial no Topo do Rodapé */}
+      <div
+        className="w-full h-5 sm:h-6 bg-repeat-x bg-center"
+        style={{
+          backgroundImage:
+            "url('https://rotaalemdasaguas.com.br/wp-content/uploads/2026/06/rodape-scaled.jpg')",
+          backgroundSize: "auto 100%"
+        }}
+      />
+
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-10 items-start">
           {/* Coluna 1: Logo e Descrição */}
