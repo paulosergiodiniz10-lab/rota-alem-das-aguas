@@ -33,8 +33,8 @@ export default function HeroHeader({ slides = [], lang = "pt" }) {
 
   return (
     <header className="relative bg-teal-950 text-white overflow-hidden">
-      {/* Barra Superior com Logo Oficial e Bandeiras PT / EN */}
-      <nav className="relative z-30 bg-teal-950/85 backdrop-blur-md border-b border-white/10">
+      {/* Barra Superior com Logo Oficial limpa (sem sombra) e Bandeiras PT / EN */}
+      <nav className="relative z-30 bg-teal-950 border-b border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-24 sm:h-28 flex items-center justify-between gap-4">
           <Link
             href={lang === "en" ? "/en" : "/"}
@@ -44,7 +44,7 @@ export default function HeroHeader({ slides = [], lang = "pt" }) {
             <img
               src="https://rotaalemdasaguas.com.br/wp-content/uploads/2026/06/LOGO-OFICIAL-ROTA_BCO.fw_.png"
               alt="Logo Rota Além das Águas"
-              className="h-16 sm:h-20 w-auto object-contain sombra-relevo"
+              className="h-16 sm:h-20 w-auto object-contain"
             />
           </Link>
 
