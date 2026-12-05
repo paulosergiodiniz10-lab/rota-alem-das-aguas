@@ -1,0 +1,1064 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import Link from "next/link";
+import {
+  signInWithEmailAndPassword,
+  onAuthStateChanged,
+  signOut
+} from "firebase/auth";
+import {
+  collection,
+  getDocs,
+  doc,
+  setDoc,
+  deleteDoc,
+  query,
+  orderBy,
+  limit
+} from "firebase/firestore";
+import { auth, db } from "@/lib/firebase";
+import { uploadToCloudinary } from "@/lib/cloudinary";
+import { translatePtToEn, slugify } from "@/lib/translate";
+import { DEFAULT_PARTNERS, DEFAULT_SLIDES } from "@/lib/defaultData";
+import {
+  Lock,
+  Eye,
+  EyeOff,
+  LogOut,
+  Plus,
+  Pencil,
+  Trash2,
+  Upload,
+  Save,
+  X,
+  Database,
+  Layers,
+  Image as ImageIcon,
+  BarChart3,
+  ExternalLink,
+  CheckCircle2,
+  Loader2,
+  Sparkles
+} from "lucide-react";
+
+const EMPTY_PARTNER = {
+  id: "",
+  slug: "",
+  order: 1,
+  featured: false,
+  active: true,
+  namePt: "",
+  nameEn: "",
+  categoryPt: "Gastronomia",
+  categoryEn: "Gastronomy",
+  city: "Caldas Novas - GO",
+  shortDescPt: "",
+  shortDescEn: "",
+  fullDescPt: "",
+  fullDescEn: "",
+  image: "",
+  gallery: [],
+  verticalVideos: [],
+  whatsapp: "",
+  video: "",
+  maps: "",
+  instagram: "",
+  siteUrl: ""
+};
+
+const EMPTY_SLIDE = {
+  id: "",
+  order: 1,
+  active: true,
+  image: "",
+  badgePt: "Caldas Novas | Rio Quente | Piracanjuba",
+  badgeEn: "Caldas Novas | Rio Quente | Piracanjuba",
+  titlePt: "",
+  titleEn: "",
+  subtitlePt: "",
+  subtitleEn: ""
+};
+
+export default function AdminPage() {
+  const [user, setUser] = useState(null);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [loginError, setLoginError] = useState("");
+
+  const [tab, setTab] = useState("experiencias");
+  const [partners, setPartners] = useState([]);
+  const [slides, setSlides] = useState([]);
+  const [clicks, setClicks] = useState([]);
+
+  const [editingPartner, setEditingPartner] = useState(null);
+  const [editingSlide, setEditingSlide] = useState(null);
+  const [newVideoUrl, setNewVideoUrl] = useState("");
+
+  const [busy, setBusy] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [toast, setToast] = useState("");
+
+  const notify = (msg) => {
+    setToast(msg);
+    setTimeout(() => setToast(""), 3500);
+  };
+
+  useEffect(() => {
+    const unsub = onAuthStateChanged(auth, (u) => {
+      setUser(u);
+      setAuthLoading(false);
+      if (u) loadAll();
+    });
+    return () => unsub();
+  }, []);
+
+  async function loadAll() {
+    try {
+      const pSnap = await getDocs(
+        query(collection(db, "experiencias"), orderBy("order", "asc"))
+      );
+      setPartners(pSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
+
+      const sSnap = await getDocs(
+        query(collection(db, "slides"), orderBy("order", "asc"))
+      );
+      setSlides(sSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
+
+      const cSnap = await getDocs(query(collection(db, "cliques"), limit(100)));
+      setClicks(cSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
+    } catch (err) {
+      console.error(err);
+    }
+  }
+
+  async function handleLogin(e) {
+    e.preventDefault();
+    setLoginError("");
+    setBusy(true);
+    try {
+      await signInWithEmailAndPassword(auth, email.trim(), password);
+    } catch {
+      setLoginError("E-mail ou senha inválidos, ou usuário sem permissão.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleSeedDefaultData() {
+    if (!confirm("Importar os 12 parceiros e 3 slides iniciais para o banco?")) return;
+    setBusy(true);
+    try {
+      for (const p of DEFAULT_PARTNERS) {
+        await setDoc(doc(db, "experiencias", p.id), p);
+      }
+      for (const s of DEFAULT_SLIDES) {
+        await setDoc(doc(db, "slides", s.id), s);
+      }
+      await loadAll();
+      notify("Dados iniciais importados com sucesso!");
+    } catch (err) {
+      alert("Erro ao importar: " + err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleUploadImage(file, onSuccess) {
+    if (!file) return;
+    setUploading(true);
+    try {
+      const url = await uploadToCloudinary(file);
+      onSuccess(url);
+      notify("Imagem enviada e otimizada!");
+    } catch (err) {
+      alert(err.message);
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  async function handleSavePartner(e) {
+    e.preventDefault();
+    if (!editingPartner.namePt) return;
+    setBusy(true);
+    try {
+      const generatedSlug = editingPartner.slug || slugify(editingPartner.namePt);
+      const id = editingPartner.id || generatedSlug;
+
+      const [nameEn, categoryEn, shortDescEn, fullDescEn] = await Promise.all([
+        translatePtToEn(editingPartner.namePt),
+        translatePtToEn(editingPartner.categoryPt),
+        translatePtToEn(editingPartner.shortDescPt),
+        translatePtToEn(editingPartner.fullDescPt)
+      ]);
+
+      const payload = {
+        ...editingPartner,
+        id,
+        slug: generatedSlug,
+        order: Number(editingPartner.order) || 1,
+        nameEn,
+        categoryEn,
+        shortDescEn,
+        fullDescEn,
+        video:
+          editingPartner.verticalVideos?.[0] || editingPartner.video || ""
+      };
+
+      await setDoc(doc(db, "experiencias", id), payload);
+      setEditingPartner(null);
+      await loadAll();
+      notify("Experiência salva e traduzida para EN!");
+    } catch (err) {
+      alert("Erro ao salvar: " + err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleDeletePartner(id) {
+    if (!confirm("Excluir esta experiência permanentemente?")) return;
+    setBusy(true);
+    try {
+      await deleteDoc(doc(db, "experiencias", id));
+      await loadAll();
+      notify("Experiência removida.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleSaveSlide(e) {
+    e.preventDefault();
+    if (!editingSlide.titlePt || !editingSlide.image) return;
+    setBusy(true);
+    try {
+      const id = editingSlide.id || `slide-${Date.now()}`;
+      const [badgeEn, titleEn, subtitleEn] = await Promise.all([
+        translatePtToEn(editingSlide.badgePt),
+        translatePtToEn(editingSlide.titlePt),
+        translatePtToEn(editingSlide.subtitlePt)
+      ]);
+
+      const payload = {
+        ...editingSlide,
+        id,
+        order: Number(editingSlide.order) || 1,
+        badgeEn,
+        titleEn,
+        subtitleEn
+      };
+
+      await setDoc(doc(db, "slides", id), payload);
+      setEditingSlide(null);
+      await loadAll();
+      notify("Slide salvo e traduzido!");
+    } catch (err) {
+      alert("Erro ao salvar slide: " + err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleDeleteSlide(id) {
+    if (!confirm("Excluir este slide?")) return;
+    setBusy(true);
+    try {
+      await deleteDoc(doc(db, "slides", id));
+      await loadAll();
+      notify("Slide removido.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (authLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-teal-950 text-white">
+        <Loader2 className="w-8 h-8 animate-spin text-teal-400" />
+      </div>
+    );
+  }
+
+  // Tela de Login
+  if (!user) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-teal-950 px-4">
+        <form
+          onSubmit={handleLogin}
+          className="w-full max-w-md bg-white rounded-3xl p-8 shadow-2xl space-y-5"
+        >
+          <div className="text-center">
+            <div className="w-12 h-12 rounded-2xl bg-teal-100 text-teal-700 flex items-center justify-center mx-auto mb-3">
+              <Lock className="w-6 h-6" />
+            </div>
+            <h1 className="text-2xl font-extrabold text-slate-900">
+              Painel Rota Além das Águas
+            </h1>
+            <p className="text-xs text-slate-500 mt-1">
+              Acesso restrito à administração
+            </p>
+          </div>
+
+          {loginError && (
+            <div className="p-3 rounded-xl bg-red-50 text-red-700 text-xs font-semibold">
+              {loginError}
+            </div>
+          )}
+
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">
+              E-mail administrativo
+            </label>
+            <input
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+              placeholder="seu@email.com"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">
+              Senha
+            </label>
+            <div className="relative">
+              <input
+                type={showPassword ? "text" : "password"}
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full px-4 py-3 pr-11 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+                placeholder="••••••••"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
+              >
+                {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+              </button>
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            disabled={busy}
+            className="w-full py-3.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-extrabold text-sm transition-colors cursor-pointer disabled:opacity-60"
+          >
+            {busy ? "Entrando..." : "Entrar no Painel"}
+          </button>
+        </form>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-slate-100 pb-16">
+      {/* Notificação Flutuante */}
+      {toast && (
+        <div className="fixed bottom-5 right-5 z-50 bg-teal-900 text-white px-5 py-3 rounded-2xl shadow-xl flex items-center gap-2 text-sm font-bold">
+          <CheckCircle2 className="w-4 h-4 text-teal-300" />
+          {toast}
+        </div>
+      )}
+
+      {/* Topbar Admin */}
+      <header className="bg-teal-950 text-white sticky top-0 z-30 shadow-md">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <span className="font-extrabold text-base sm:text-lg">
+              Admin • Rota Além das Águas
+            </span>
+            <Link
+              href="/"
+              target="_blank"
+              className="inline-flex items-center gap-1 text-xs bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-full"
+            >
+              Ver Site <ExternalLink className="w-3 h-3" />
+            </Link>
+          </div>
+
+          <button
+            onClick={() => signOut(auth)}
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-teal-200 hover:text-white cursor-pointer"
+          >
+            <LogOut className="w-4 h-4" />
+            Sair
+          </button>
+        </div>
+      </header>
+
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 pt-6">
+        {/* Abas + Botão de Importação Inicial */}
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+          <div className="flex items-center gap-2 overflow-x-auto">
+            <button
+              onClick={() => setTab("experiencias")}
+              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold cursor-pointer ${
+                tab === "experiencias"
+                  ? "bg-teal-600 text-white shadow"
+                  : "bg-white text-slate-700"
+              }`}
+            >
+              <Layers className="w-4 h-4" />
+              Experiências ({partners.length})
+            </button>
+
+            <button
+              onClick={() => setTab("slides")}
+              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold cursor-pointer ${
+                tab === "slides"
+                  ? "bg-teal-600 text-white shadow"
+                  : "bg-white text-slate-700"
+              }`}
+            >
+              <ImageIcon className="w-4 h-4" />
+              Slides do Topo ({slides.length})
+            </button>
+
+            <button
+              onClick={() => setTab("cliques")}
+              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold cursor-pointer ${
+                tab === "cliques"
+                  ? "bg-teal-600 text-white shadow"
+                  : "bg-white text-slate-700"
+              }`}
+            >
+              <BarChart3 className="w-4 h-4" />
+              Cliques ({clicks.length})
+            </button>
+          </div>
+
+          <button
+            onClick={handleSeedDefaultData}
+            disabled={busy}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold cursor-pointer shadow-sm"
+          >
+            <Database className="w-4 h-4" />
+            Importar 12 Parceiros + 3 Slides Iniciais
+          </button>
+        </div>
+
+        {/* ABA 1: EXPERIÊNCIAS PARCEIRAS */}
+        {tab === "experiencias" && (
+          <div>
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-lg font-extrabold text-slate-900">
+                Empresas e Experiências
+              </h2>
+              <button
+                onClick={() =>
+                  setEditingPartner({
+                    ...EMPTY_PARTNER,
+                    order: partners.length + 1
+                  })
+                }
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs sm:text-sm font-bold cursor-pointer"
+              >
+                <Plus className="w-4 h-4" />
+                Nova Experiência
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {partners.map((p) => (
+                <div
+                  key={p.id}
+                  className="bg-white rounded-2xl border border-slate-200 p-4 flex items-center gap-4 shadow-sm"
+                >
+                  <img
+                    src={p.image}
+                    alt={p.namePt}
+                    className="w-20 h-24 rounded-xl object-cover shrink-0 bg-slate-100"
+                  />
+                  <div className="flex-1 min-w-0">
+                    <span className="text-[11px] font-bold text-teal-700 uppercase">
+                      #{p.order} • {p.categoryPt}
+                    </span>
+                    <h3 className="font-extrabold text-slate-900 truncate">
+                      {p.namePt}
+                    </h3>
+                    <p className="text-xs text-slate-500 truncate">{p.city}</p>
+                    <div className="flex items-center gap-2 mt-3">
+                      <button
+                        onClick={() => setEditingPartner(p)}
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-teal-100 text-slate-800 text-xs font-bold cursor-pointer"
+                      >
+                        <Pencil className="w-3.5 h-3.5" /> Editar
+                      </button>
+                      <button
+                        onClick={() => handleDeletePartner(p.id)}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* ABA 2: SLIDES DO TOPO */}
+        {tab === "slides" && (
+          <div>
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-lg font-extrabold text-slate-900">
+                Slides do Topo (Hero)
+              </h2>
+              <button
+                onClick={() =>
+                  setEditingSlide({ ...EMPTY_SLIDE, order: slides.length + 1 })
+                }
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs sm:text-sm font-bold cursor-pointer"
+              >
+                <Plus className="w-4 h-4" />
+                Novo Slide
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {slides.map((s) => (
+                <div
+                  key={s.id}
+                  className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm"
+                >
+                  <div className="aspect-[3/1] bg-slate-200 relative">
+                    <img
+                      src={s.image}
+                      alt={s.titlePt}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <div className="p-4 flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <span className="text-[11px] font-bold text-teal-700 uppercase">
+                        Slide #{s.order}
+                      </span>
+                      <h3 className="font-extrabold text-slate-900 truncate">
+                        {s.titlePt}
+                      </h3>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        onClick={() => setEditingSlide(s)}
+                        className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-teal-100 text-xs font-bold cursor-pointer"
+                      >
+                        Editar
+                      </button>
+                      <button
+                        onClick={() => handleDeleteSlide(s.id)}
+                        className="p-1.5 rounded-lg bg-red-50 text-red-700 cursor-pointer"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* ABA 3: CLIQUES REGISTRADOS */}
+        {tab === "cliques" && (
+          <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+            <div className="p-4 border-b border-slate-100 font-extrabold text-slate-900 text-sm">
+              Últimos 100 cliques registrados no site
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-slate-50 text-slate-600 uppercase">
+                  <tr>
+                    <th className="p-3">Empresa</th>
+                    <th className="p-3">Ação</th>
+                    <th className="p-3">Cidade (IP)</th>
+                    <th className="p-3">Data / Hora</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {clicks.map((c) => (
+                    <tr key={c.id}>
+                      <td className="p-3 font-bold text-slate-900">{c.empresa}</td>
+                      <td className="p-3 text-teal-700 font-semibold">{c.acao}</td>
+                      <td className="p-3 text-slate-600">{c.cidade}</td>
+                      <td className="p-3 text-slate-500">
+                        {c.data} às {c.hora}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+      </main>
+
+      {/* MODAL DE EDIÇÃO DE EXPERIÊNCIA */}
+      {editingPartner && (
+        <div className="fixed inset-0 z-50 bg-black/75 overflow-y-auto p-4 flex items-start justify-center">
+          <form
+            onSubmit={handleSavePartner}
+            className="bg-white rounded-3xl w-full max-w-3xl p-6 sm:p-8 my-6 space-y-5 shadow-2xl"
+          >
+            <div className="flex items-center justify-between border-b pb-3">
+              <div>
+                <h3 className="text-xl font-extrabold text-slate-900">
+                  {editingPartner.id ? "Editar Experiência" : "Nova Experiência"}
+                </h3>
+                <p className="text-xs text-teal-700 flex items-center gap-1 mt-0.5">
+                  <Sparkles className="w-3.5 h-3.5" /> Tradução PT → EN automática ao salvar
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEditingPartner(null)}
+                className="p-2 rounded-full hover:bg-slate-100 cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="sm:col-span-2">
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  Nome da Empresa *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={editingPartner.namePt}
+                  onChange={(e) =>
+                    setEditingPartner({ ...editingPartner, namePt: e.target.value })
+                  }
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  Ordem de Exibição
+                </label>
+                <input
+                  type="number"
+                  value={editingPartner.order}
+                  onChange={(e) =>
+                    setEditingPartner({ ...editingPartner, order: e.target.value })
+                  }
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  Categoria (ex: Gastronomia, Cultura e Arte, Bem Estar e Natureza)
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={editingPartner.categoryPt}
+                  onChange={(e) =>
+                    setEditingPartner({ ...editingPartner, categoryPt: e.target.value })
+                  }
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  Cidade - UF
+                </label>
+                <input
+                  type="text"
+                  value={editingPartner.city}
+                  onChange={(e) =>
+                    setEditingPartner({ ...editingPartner, city: e.target.value })
+                  }
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">
+                Descrição Curta (Card da Home) *
+              </label>
+              <textarea
+                rows={2}
+                required
+                value={editingPartner.shortDescPt}
+                onChange={(e) =>
+                  setEditingPartner({ ...editingPartner, shortDescPt: e.target.value })
+                }
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">
+                Descrição Completa (Página Interna da Empresa)
+              </label>
+              <textarea
+                rows={4}
+                value={editingPartner.fullDescPt}
+                onChange={(e) =>
+                  setEditingPartner({ ...editingPartner, fullDescPt: e.target.value })
+                }
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
+              />
+            </div>
+
+            {/* Imagem Principal com Legenda de Proporção 4:5 */}
+            <div className="p-4 rounded-2xl bg-teal-50/70 border border-teal-200 space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <label className="text-xs font-extrabold text-teal-950">
+                  Foto Principal do Card • Proporção Ideal: <span className="px-2 py-0.5 rounded bg-teal-600 text-white">4:5 (Vertical)</span> • Tamanho: <strong>1080 x 1350 px</strong>
+                </label>
+                <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold cursor-pointer">
+                  <Upload className="w-3.5 h-3.5" />
+                  {uploading ? "Enviando..." : "Enviar Foto"}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) =>
+                      handleUploadImage(e.target.files?.[0], (url) =>
+                        setEditingPartner({ ...editingPartner, image: url })
+                      )
+                    }
+                  />
+                </label>
+              </div>
+              <input
+                type="text"
+                required
+                placeholder="Cole a URL ou envie acima"
+                value={editingPartner.image}
+                onChange={(e) =>
+                  setEditingPartner({ ...editingPartner, image: e.target.value })
+                }
+                className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs"
+              />
+            </div>
+
+            {/* Galeria de Fotos Extras com Legenda 1:1 / 3:2 */}
+            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <label className="text-xs font-extrabold text-slate-800">
+                  Galeria de Fotos Internas • Proporção Ideal: <span className="px-2 py-0.5 rounded bg-slate-800 text-white">1:1 (1080x1080 px)</span> ou <span className="px-2 py-0.5 rounded bg-slate-800 text-white">3:2 (1200x800 px)</span>
+                </label>
+                <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold cursor-pointer">
+                  <Upload className="w-3.5 h-3.5" />
+                  + Adicionar Foto
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) =>
+                      handleUploadImage(e.target.files?.[0], (url) =>
+                        setEditingPartner({
+                          ...editingPartner,
+                          gallery: [...(editingPartner.gallery || []), url]
+                        })
+                      )
+                    }
+                  />
+                </label>
+              </div>
+
+              {(editingPartner.gallery || []).length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  {editingPartner.gallery.map((gUrl, idx) => (
+                    <div key={idx} className="relative w-16 h-16 rounded-xl overflow-hidden border">
+                      <img src={gUrl} alt="" className="w-full h-full object-cover" />
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setEditingPartner({
+                            ...editingPartner,
+                            gallery: editingPartner.gallery.filter((_, i) => i !== idx)
+                          })
+                        }
+                        className="absolute top-0.5 right-0.5 bg-red-600 text-white rounded-full p-0.5 cursor-pointer"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Vídeos Verticais 9:16 */}
+            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+              <label className="block text-xs font-extrabold text-slate-800">
+                Vídeos Verticais (Reels/MP4) • Proporção Ideal: <span className="px-2 py-0.5 rounded bg-purple-700 text-white">9:16 (1080 x 1920 px)</span>
+              </label>
+              <div className="flex gap-2">
+                <input
+                  type="url"
+                  placeholder="https://...video.mp4"
+                  value={newVideoUrl}
+                  onChange={(e) => setNewVideoUrl(e.target.value)}
+                  className="flex-1 px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!newVideoUrl.trim()) return;
+                    setEditingPartner({
+                      ...editingPartner,
+                      verticalVideos: [
+                        ...(editingPartner.verticalVideos || []),
+                        newVideoUrl.trim()
+                      ]
+                    });
+                    setNewVideoUrl("");
+                  }}
+                  className="px-4 py-2 rounded-xl bg-purple-700 text-white text-xs font-bold cursor-pointer"
+                >
+                  Adicionar Vídeo
+                </button>
+              </div>
+              {(editingPartner.verticalVideos || []).map((v, i) => (
+                <div
+                  key={i}
+                  className="flex items-center justify-between text-xs bg-white px-3 py-1.5 rounded-lg border"
+                >
+                  <span className="truncate">{v}</span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setEditingPartner({
+                        ...editingPartner,
+                        verticalVideos: editingPartner.verticalVideos.filter(
+                          (_, idx) => idx !== i
+                        )
+                      })
+                    }
+                    className="text-red-600 font-bold ml-2 cursor-pointer"
+                  >
+                    Remover
+                  </button>
+                </div>
+              ))}
+            </div>
+
+            {/* Links de Contato e Redes */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  Link do WhatsApp (wa.me/55...)
+                </label>
+                <input
+                  type="url"
+                  value={editingPartner.whatsapp}
+                  onChange={(e) =>
+                    setEditingPartner({ ...editingPartner, whatsapp: e.target.value })
+                  }
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  Link Google Maps (Como Chegar)
+                </label>
+                <input
+                  type="url"
+                  value={editingPartner.maps}
+                  onChange={(e) =>
+                    setEditingPartner({ ...editingPartner, maps: e.target.value })
+                  }
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  Link do Instagram
+                </label>
+                <input
+                  type="url"
+                  value={editingPartner.instagram}
+                  onChange={(e) =>
+                    setEditingPartner({ ...editingPartner, instagram: e.target.value })
+                  }
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  Site Oficial (Opcional)
+                </label>
+                <input
+                  type="url"
+                  value={editingPartner.siteUrl}
+                  onChange={(e) =>
+                    setEditingPartner({ ...editingPartner, siteUrl: e.target.value })
+                  }
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs"
+                />
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-3 pt-4 border-t">
+              <button
+                type="button"
+                onClick={() => setEditingPartner(null)}
+                className="px-5 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-sm font-bold cursor-pointer"
+              >
+                Cancelar
+              </button>
+              <button
+                type="submit"
+                disabled={busy}
+                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-sm font-extrabold cursor-pointer"
+              >
+                <Save className="w-4 h-4" />
+                {busy ? "Salvando e Traduzindo..." : "Salvar Experiência"}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* MODAL DE EDIÇÃO DE SLIDE DO TOPO */}
+      {editingSlide && (
+        <div className="fixed inset-0 z-50 bg-black/75 overflow-y-auto p-4 flex items-center justify-center">
+          <form
+            onSubmit={handleSaveSlide}
+            className="bg-white rounded-3xl w-full max-w-2xl p-6 sm:p-8 space-y-4 shadow-2xl"
+          >
+            <div className="flex items-center justify-between border-b pb-3">
+              <h3 className="text-xl font-extrabold text-slate-900">
+                {editingSlide.id ? "Editar Slide do Topo" : "Novo Slide do Topo"}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setEditingSlide(null)}
+                className="p-2 rounded-full hover:bg-slate-100 cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="p-4 rounded-2xl bg-teal-50/70 border border-teal-200 space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <label className="text-xs font-extrabold text-teal-950">
+                  Imagem do Banner • Proporção Ideal: <span className="px-2 py-0.5 rounded bg-teal-600 text-white">3:1 (Panoramic)</span> • Tamanho: <strong>1920 x 640 px</strong>
+                </label>
+                <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-600 text-white text-xs font-bold cursor-pointer">
+                  <Upload className="w-3.5 h-3.5" />
+                  {uploading ? "Enviando..." : "Enviar Banner"}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) =>
+                      handleUploadImage(e.target.files?.[0], (url) =>
+                        setEditingSlide({ ...editingSlide, image: url })
+                      )
+                    }
+                  />
+                </label>
+              </div>
+              <input
+                type="text"
+                required
+                value={editingSlide.image}
+                onChange={(e) =>
+                  setEditingSlide({ ...editingSlide, image: e.target.value })
+                }
+                className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="sm:col-span-2">
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  Etiqueta Superior (Cidades / Tema)
+                </label>
+                <input
+                  type="text"
+                  value={editingSlide.badgePt}
+                  onChange={(e) =>
+                    setEditingSlide({ ...editingSlide, badgePt: e.target.value })
+                  }
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  Ordem
+                </label>
+                <input
+                  type="number"
+                  value={editingSlide.order}
+                  onChange={(e) =>
+                    setEditingSlide({ ...editingSlide, order: e.target.value })
+                  }
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">
+                Título Principal do Slide *
+              </label>
+              <input
+                type="text"
+                required
+                value={editingSlide.titlePt}
+                onChange={(e) =>
+                  setEditingSlide({ ...editingSlide, titlePt: e.target.value })
+                }
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">
+                Subtítulo / Descrição do Slide
+              </label>
+              <textarea
+                rows={2}
+                value={editingSlide.subtitlePt}
+                onChange={(e) =>
+                  setEditingSlide({ ...editingSlide, subtitlePt: e.target.value })
+                }
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
+              />
+            </div>
+
+            <div className="flex justify-end gap-3 pt-3 border-t">
+              <button
+                type="button"
+                onClick={() => setEditingSlide(null)}
+                className="px-5 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-sm font-bold cursor-pointer"
+              >
+                Cancelar
+              </button>
+              <button
+                type="submit"
+                disabled={busy}
+                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-teal-600 text-white text-sm font-extrabold cursor-pointer"
+              >
+                <Save className="w-4 h-4" />
+                {busy ? "Salvando..." : "Salvar Slide"}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+    </div>
+  );
+}
