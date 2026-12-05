@@ -13,7 +13,7 @@ import {
   MapPin,
   MessageCircle,
   Navigation,
-  ExternalLink,
+  ArrowRight,
   Search
 } from "lucide-react";
 
@@ -88,7 +88,7 @@ export default function CatalogoExperienciasPage() {
 
       <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
         <div className="text-center max-w-2xl mx-auto mb-10">
-          <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-teal-100 text-teal-800 text-xs font-extrabold uppercase mb-3">
+          <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-teal-50 border border-teal-200/80 text-teal-700 text-xs font-extrabold uppercase mb-3">
             <BookOpen className="w-3.5 h-3.5" />
             Guia Digital Interativo
           </span>
@@ -109,7 +109,7 @@ export default function CatalogoExperienciasPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Filtrar por nome ou categoria..."
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+              className="w-full pl-10 pr-4 py-2.5 rounded-full bg-white border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500/40"
             />
           </div>
 
@@ -120,8 +120,8 @@ export default function CatalogoExperienciasPage() {
                 onClick={() => setSelectedCity(c)}
                 className={`px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap cursor-pointer transition-colors ${
                   selectedCity === c
-                    ? "bg-teal-600 text-white"
-                    : "bg-white text-slate-700 border border-slate-200 hover:border-teal-400"
+                    ? "bg-teal-600 text-white shadow-sm"
+                    : "bg-white text-slate-600 border border-slate-200 hover:border-teal-400"
                 }`}
               >
                 {c === "ALL" ? "Todas as Cidades" : c}
@@ -130,16 +130,17 @@ export default function CatalogoExperienciasPage() {
           </div>
         </div>
 
-        {/* Lista Compacta Estilo Catálogo */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* Lista Clean Estilo Catálogo (Imagem 3:2 Inteira Sem Cortes) */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {filtered.map((item) => (
             <div
               key={item.id}
-              className="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col sm:flex-row"
+              className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col sm:flex-row items-stretch"
             >
               <Link
                 href={`/experiencia/${item.slug}`}
-                className="sm:w-44 aspect-[4/3] sm:aspect-auto shrink-0 bg-slate-100 block overflow-hidden"
+                onClick={() => trackClick(item.namePt, "Saiba Mais")}
+                className="w-full sm:w-64 aspect-[3/2] shrink-0 bg-slate-100 block overflow-hidden"
               >
                 <img
                   src={item.image}
@@ -149,59 +150,66 @@ export default function CatalogoExperienciasPage() {
                 />
               </Link>
 
-              <div className="p-5 flex-1 flex flex-col justify-between">
+              <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between">
                 <div>
-                  <div className="flex items-center justify-between gap-2 text-[11px] font-bold text-teal-700 uppercase mb-1">
+                  <div className="flex items-center justify-between gap-2 text-[10px] font-extrabold text-teal-700 uppercase mb-1">
                     <span>{item.categoryPt}</span>
                     {item.city && (
-                      <span className="inline-flex items-center gap-1 text-slate-500 font-medium normal-case">
+                      <span className="inline-flex items-center gap-1 text-slate-400 font-medium normal-case">
                         <MapPin className="w-3 h-3 text-teal-600" />
                         {item.city}
                       </span>
                     )}
                   </div>
-                  <Link href={`/experiencia/${item.slug}`}>
-                    <h2 className="text-lg font-extrabold text-slate-900 hover:text-teal-700 mb-1.5">
+                  <Link
+                    href={`/experiencia/${item.slug}`}
+                    onClick={() => trackClick(item.namePt, "Saiba Mais")}
+                  >
+                    <h2 className="text-base font-bold text-slate-900 hover:text-teal-700 mb-1">
                       {item.namePt}
                     </h2>
                   </Link>
-                  <p className="text-xs text-slate-600 line-clamp-3 mb-4">
+                  <p className="text-xs text-slate-500 line-clamp-2 mb-3">
                     {item.shortDescPt}
                   </p>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-100">
+                {/* Botões Leves e Sutis */}
+                <div className="flex flex-wrap items-center gap-2 pt-2.5 border-t border-slate-100">
+                  <Link
+                    href={`/experiencia/${item.slug}`}
+                    onClick={() => trackClick(item.namePt, "Saiba Mais")}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200/70 text-xs font-semibold transition-colors"
+                  >
+                    Saiba Mais
+                    <ArrowRight className="w-3 h-3 text-slate-400" />
+                  </Link>
+
                   {item.whatsapp && (
                     <a
                       href={item.whatsapp}
                       target="_blank"
                       rel="noopener noreferrer"
-                      onClick={() => trackClick(item.namePt, "Catalogo WhatsApp", true)}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold"
+                      onClick={() => trackClick(item.namePt, "WhatsApp", true)}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50/90 hover:bg-emerald-100/80 text-emerald-700 border border-emerald-200/70 text-xs font-semibold transition-colors"
                     >
-                      <MessageCircle className="w-3.5 h-3.5" />
-                      WhatsApp
+                      <MessageCircle className="w-3.5 h-3.5 text-emerald-600" />
+                      Zap
                     </a>
                   )}
+
                   {item.maps && (
                     <a
                       href={item.maps}
                       target="_blank"
                       rel="noopener noreferrer"
-                      onClick={() => trackClick(item.namePt, "Catalogo Mapa", true)}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold"
+                      onClick={() => trackClick(item.namePt, "Como Chegar", true)}
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-sky-50/80 hover:bg-sky-100 text-sky-600 border border-sky-100/80 text-xs font-semibold transition-colors ml-auto"
                     >
                       <Navigation className="w-3.5 h-3.5" />
                       Mapa
                     </a>
                   )}
-                  <Link
-                    href={`/experiencia/${item.slug}`}
-                    className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-900 text-xs font-bold ml-auto"
-                  >
-                    <ExternalLink className="w-3.5 h-3.5" />
-                    Abrir
-                  </Link>
                 </div>
               </div>
             </div>
