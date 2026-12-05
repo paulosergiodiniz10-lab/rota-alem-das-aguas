@@ -141,6 +141,10 @@ export default function HomeClient({ lang = "pt" }) {
       ? homeConfig.bannerCatalogoLink
       : "/book-experiencias";
 
+  const extraBanners = Array.isArray(homeConfig.extraBanners)
+    ? homeConfig.extraBanners.filter((b) => b && b.image)
+    : [];
+
   return (
     <div className="min-h-screen flex flex-col bg-slate-50/70">
       <HeroHeader slides={slides} lang={lang} />
@@ -310,8 +314,8 @@ export default function HomeClient({ lang = "pt" }) {
         <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-4">
           {homeConfig.bannerAdesoesImg ? (
             <a
-              href={homeConfig.bannerAdesoesLink}
-              target="_blank"
+              href={homeConfig.bannerAdesoesLink || "#"}
+              target={homeConfig.bannerAdesoesLink?.startsWith("http") ? "_blank" : undefined}
               rel="noopener noreferrer"
               className="block rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-shadow"
             >
@@ -366,16 +370,18 @@ export default function HomeClient({ lang = "pt" }) {
           )}
 
           {homeConfig.bannerCatalogoImg ? (
-            <Link
+            <a
               href={bookHref}
+              target={bookHref.startsWith("http") ? "_blank" : undefined}
+              rel="noopener noreferrer"
               className="block rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-shadow"
             >
               <img
                 src={homeConfig.bannerCatalogoImg}
-                alt="Catálogo de Experiências"
+                alt="Catálogo / Book de Experiências"
                 className="w-full h-auto object-cover"
               />
-            </Link>
+            </a>
           ) : (
             <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-sky-700 via-blue-600 to-cyan-600 px-6 sm:px-12 py-7 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-6 text-white">
               <div className="flex items-center gap-5">
@@ -407,6 +413,23 @@ export default function HomeClient({ lang = "pt" }) {
               </Link>
             </div>
           )}
+
+          {/* Banners Extras Adicionados no Painel */}
+          {extraBanners.map((b, i) => (
+            <a
+              key={b.id || i}
+              href={b.link || "#"}
+              target={b.link?.startsWith("http") ? "_blank" : undefined}
+              rel="noopener noreferrer"
+              className="block rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-shadow"
+            >
+              <img
+                src={b.image}
+                alt={b.title || "Banner Rota Além das Águas"}
+                className="w-full h-auto object-cover"
+              />
+            </a>
+          ))}
         </section>
 
         {/* 3. SEÇÃO DO VÍDEO HORIZONTAL */}
