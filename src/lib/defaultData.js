@@ -37,6 +37,93 @@ export const DEFAULT_SLIDES = [
   }
 ];
 
+export const DEFAULT_HOME_CONFIG = {
+  // Banners abaixo dos cards (Proporção 3:1 ou 4:1 - 1400x320px)
+  bannerAdesoesImg: "",
+  bannerAdesoesLink: "https://wa.me/5564993029190?text=Ol%C3%A1!%20Quero%20cadastrar%20minha%20empresa%20na%20Rota%20Al%C3%A9m%20das%20%C3%81guas.",
+  bannerCatalogoImg: "",
+  bannerCatalogoLink: "/rota-catalogo-experiencias",
+
+  // Seção Vídeo Horizontal (16:9 - 1920x1080px)
+  promoVideoUrl: "https://ldsite.com.br/wp-content/uploads/2026/05/rota-piratas.mp4",
+  promoVideoPoster: "https://ldsite.com.br/wp-content/uploads/2026/05/lago-corumba.png",
+
+  // Banner Escuro Abaixo do Vídeo (3:1 - 1920x640px)
+  bannerDestinoImg: "https://ldsite.com.br/wp-content/uploads/2026/05/lago-corumba.png",
+
+  // Mapa Ilustrado Como Chegar (4:3 ou 1:1 - 1000x850px)
+  mapaComoChegarImg: "https://rotaalemdasaguas.com.br/wp-content/uploads/2026/06/mapa-como-chegar.png",
+
+  // Banner Aeroporto Abaixo do Como Chegar (3:1 - 1920x640px)
+  bannerVoosImg: "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&q=80&w=1800",
+
+  // Imagem Seção Nossa Essência (3:2 - 1200x800px)
+  essenciaImg: "https://ldsite.com.br/wp-content/uploads/2026/05/ChatGPT-Image-20-de-mai.-de-2026-11_17_29.png",
+
+  // Link botão Anuncie Aqui
+  anuncieWhatsApp: "https://wa.me/5564993029190?text=Ol%C3%A1!%20Tenho%20interesse%20em%20anunciar%20na%20Rota%20Al%C3%A9m%20das%20%C3%81guas."
+};
+
+export const DEFAULT_AGENCIES = [
+  {
+    id: "agencia-1",
+    name: "Curti Viajei Best Travel",
+    logo: "https://rotaalemdasaguas.com.br/wp-content/uploads/2026/06/curti-viajei.png",
+    whatsapp: "https://wa.me/5564999999999",
+    instagram: "https://www.instagram.com/"
+  },
+  {
+    id: "agencia-2",
+    name: "Visite Caldas Novas",
+    logo: "https://rotaalemdasaguas.com.br/wp-content/uploads/2026/06/visite-caldas.png",
+    whatsapp: "https://wa.me/5564999999999",
+    instagram: "https://www.instagram.com/"
+  },
+  {
+    id: "agencia-3",
+    name: "Caminhos do Peregrino",
+    logo: "https://rotaalemdasaguas.com.br/wp-content/uploads/2026/06/caminhos-peregrino.png",
+    whatsapp: "https://wa.me/5564999999999",
+    instagram: "https://www.instagram.com/"
+  },
+  {
+    id: "agencia-4",
+    name: "Elas Aventura",
+    logo: "https://rotaalemdasaguas.com.br/wp-content/uploads/2026/06/elas-aventura.png",
+    whatsapp: "https://wa.me/5564999999999",
+    instagram: "https://www.instagram.com/"
+  }
+];
+
+export const DEFAULT_SPONSORS = [
+  { id: "pat-1", title: "Anuncie Aqui 1", image: "", link: "" },
+  { id: "pat-2", title: "Anuncie Aqui 2", image: "", link: "" },
+  { id: "pat-3", title: "Anuncie Aqui 3", image: "", link: "" }
+];
+
+export const DEFAULT_SUPPORTERS = [
+  {
+    id: "apoio-1",
+    name: "SEBRAE",
+    logo: "https://rotaalemdasaguas.com.br/wp-content/uploads/2026/06/sebrae.png"
+  },
+  {
+    id: "apoio-2",
+    name: "PREFEITURA DE CALDAS NOVAS",
+    logo: "https://rotaalemdasaguas.com.br/wp-content/uploads/2026/06/pref-caldas.png"
+  },
+  {
+    id: "apoio-3",
+    name: "PREFEITURA DE RIO QUENTE",
+    logo: "https://rotaalemdasaguas.com.br/wp-content/uploads/2026/06/pref-rio-quente.png"
+  },
+  {
+    id: "apoio-4",
+    name: "PREFEITURA DE PIRACANJUBA",
+    logo: "https://rotaalemdasaguas.com.br/wp-content/uploads/2026/06/pref-piracanjuba.png"
+  }
+];
+
 export const DEFAULT_PARTNERS = [
   {
     id: "piratas-pizzaria",
@@ -54,12 +141,8 @@ export const DEFAULT_PARTNERS = [
     fullDescPt: "A Piratas Pizzaria é a maior pizzaria temática do Brasil, localizada em Caldas Novas. Com mais de 80 sabores artesanais entre doces e salgadas, oferece uma imersão completa no universo pirata com apresentações teatrais, personagens interativos e ambiente climatizado para toda a família.",
     fullDescEn: "Piratas Pizzeria is the largest themed pizzeria in Brazil, located in Caldas Novas. With over 80 artisanal sweet and savory flavors, it offers a full immersion into the pirate universe with theatrical shows, interactive characters, and a welcoming atmosphere for the whole family.",
     image: "https://ldsite.com.br/wp-content/uploads/2026/05/post-piratas.jpg",
-    gallery: [
-      "https://ldsite.com.br/wp-content/uploads/2026/05/post-piratas.jpg"
-    ],
-    verticalVideos: [
-      "https://ldsite.com.br/wp-content/uploads/2026/05/rota-piratas.mp4"
-    ],
+    gallery: ["https://ldsite.com.br/wp-content/uploads/2026/05/post-piratas.jpg"],
+    verticalVideos: ["https://ldsite.com.br/wp-content/uploads/2026/05/rota-piratas.mp4"],
     whatsapp: "https://wa.me/5564993029190?text=Vim%20do%20site%20Rota%20Al%C3%A9m%20das%20%C3%81guas,%20quero%20mais%20informa%C3%A7%C3%B5es.",
     video: "https://ldsite.com.br/wp-content/uploads/2026/05/rota-piratas.mp4",
     maps: "https://www.google.com/maps/search/?api=1&query=Piratas+Pizzaria+Caldas+Novas",
