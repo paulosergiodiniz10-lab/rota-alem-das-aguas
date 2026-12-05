@@ -55,7 +55,6 @@ export default function HomeClient({ lang = "pt" }) {
   const [playPromoVideo, setPlayPromoVideo] = useState(false);
 
   useEffect(() => {
-    // 1. Carrega cache instantâneo do celular (abertura em 0ms no 4G/5G)
     try {
       const cachedRaw = localStorage.getItem(CACHE_KEY);
       if (cachedRaw) {
@@ -73,7 +72,6 @@ export default function HomeClient({ lang = "pt" }) {
       setPartners((prev) => shuffleArray(prev));
     }
 
-    // 2. Busca todas as coleções do Firestore EM PARALELO (6x mais rápido)
     async function loadContentParallel() {
       try {
         const [
@@ -123,7 +121,6 @@ export default function HomeClient({ lang = "pt" }) {
         setSponsors(nextSponsors);
         setSupporters(nextSupporters);
 
-        // Atualiza cache local para próximos acessos instantâneos
         try {
           localStorage.setItem(
             CACHE_KEY,
@@ -364,20 +361,20 @@ export default function HomeClient({ lang = "pt" }) {
           </div>
         </section>
 
-        {/* 2. SEÇÃO DOS BANNERS */}
+        {/* 2. SEÇÃO DOS BANNERS (ALTURA MÁXIMA DE 200PX) */}
         <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-4">
           {homeConfig.bannerAdesoesImg ? (
             <a
               href={homeConfig.bannerAdesoesLink || "#"}
               target={homeConfig.bannerAdesoesLink?.startsWith("http") ? "_blank" : undefined}
               rel="noopener noreferrer"
-              className="block rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-shadow"
+              className="block w-full max-h-[200px] rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-shadow"
             >
               <img
                 src={optimizeCloudinaryUrl(homeConfig.bannerAdesoesImg, 1200)}
                 alt="Novas Adesões - Rota Além das Águas"
                 loading="lazy"
-                className="w-full h-auto object-cover"
+                className="w-full h-full max-h-[200px] object-cover object-center"
               />
             </a>
           ) : (
@@ -430,13 +427,13 @@ export default function HomeClient({ lang = "pt" }) {
               href={bookHref}
               target={bookHref.startsWith("http") ? "_blank" : undefined}
               rel="noopener noreferrer"
-              className="block rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-shadow"
+              className="block w-full max-h-[200px] rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-shadow"
             >
               <img
                 src={optimizeCloudinaryUrl(homeConfig.bannerCatalogoImg, 1200)}
                 alt="Catálogo / Book de Experiências"
                 loading="lazy"
-                className="w-full h-auto object-cover"
+                className="w-full h-full max-h-[200px] object-cover object-center"
               />
             </a>
           ) : (
@@ -477,19 +474,19 @@ export default function HomeClient({ lang = "pt" }) {
               href={b.link || "#"}
               target={b.link?.startsWith("http") ? "_blank" : undefined}
               rel="noopener noreferrer"
-              className="block rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-shadow"
+              className="block w-full max-h-[200px] rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-shadow"
             >
               <img
                 src={optimizeCloudinaryUrl(b.image, 1200)}
                 alt={b.title || "Banner Rota Além das Águas"}
                 loading="lazy"
-                className="w-full h-auto object-cover"
+                className="w-full h-full max-h-[200px] object-cover object-center"
               />
             </a>
           ))}
         </section>
 
-        {/* 3. SEÇÃO DO VÍDEO HORIZONTAL (CARREGA SOMENTE AO DAR PLAY NO 4G/5G) */}
+        {/* 3. SEÇÃO DO VÍDEO HORIZONTAL */}
         <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-14 text-center">
           <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-teal-50 border border-teal-200/80 text-teal-700 text-[11px] font-extrabold uppercase tracking-wider mb-3">
             <Play className="w-3 h-3 fill-current" />
