@@ -757,17 +757,30 @@ export default function HomeClient({ lang = "pt" }) {
                     />
                   </div>
                   <div className="flex items-center gap-2">
-                    {ag.whatsapp && (
-                      <a
-                        href={ag.whatsapp}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={() => trackClick(ag.name, "Agencia WhatsApp", true)}
-                        className="w-8 h-8 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-600 border border-emerald-200/70 flex items-center justify-center transition-colors"
-                      >
-                        <MessageCircle className="w-4 h-4" />
-                      </a>
-                    )}
+                    {ag.whatsapp && (() => {
+                      const cleanPhone = ag.whatsapp.replace(/\D/g, "");
+                      const baseWa = ag.whatsapp.startsWith("http")
+                        ? ag.whatsapp.split("?")[0]
+                        : `https://wa.me/${cleanPhone.startsWith("55") ? cleanPhone : `55${cleanPhone}`}`;
+                      const defaultMsg = isEn
+                        ? "I came from the Rota Além das Águas website, I would like more information."
+                        : "Vim do site Rota Além das Águas, quero mais informações.";
+                      const waHref = ag.whatsapp.includes("text=")
+                        ? ag.whatsapp
+                        : `${baseWa}?text=${encodeURIComponent(defaultMsg)}`;
+
+                      return (
+                        <a
+                          href={waHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={() => trackClick(ag.name, "Agencia WhatsApp", true)}
+                          className="w-8 h-8 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-600 border border-emerald-200/70 flex items-center justify-center transition-colors"
+                        >
+                          <MessageCircle className="w-4 h-4" />
+                        </a>
+                      );
+                    })()}
                     {ag.instagram && (
                       <a
                         href={ag.instagram}
