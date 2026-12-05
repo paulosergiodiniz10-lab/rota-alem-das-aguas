@@ -12,6 +12,7 @@ import {
   DEFAULT_SPONSORS,
   DEFAULT_SUPPORTERS
 } from "@/lib/defaultData";
+import { optimizeCloudinaryUrl } from "@/lib/cloudinary";
 import { trackClick } from "@/lib/tracking";
 import HeroHeader from "./HeroHeader";
 import Footer from "./Footer";
@@ -27,6 +28,8 @@ import {
   ArrowRight,
   X
 } from "lucide-react";
+
+const CACHE_KEY = "rota_home_cache_v1";
 
 function shuffleArray(list) {
   const arr = [...list];
@@ -49,49 +52,99 @@ export default function HomeClient({ lang = "pt" }) {
   const [selectedCategory, setSelectedCategory] = useState("ALL");
   const [searchTerm, setSearchTerm] = useState("");
   const [videoModal, setVideoModal] = useState(null);
+  const [playPromoVideo, setPlayPromoVideo] = useState(false);
 
   useEffect(() => {
-    setPartners((prev) => shuffleArray(prev));
+    // 1. Carrega cache instantâneo do celular (abertura em 0ms no 4G/5G)
+    try {
+      const cachedRaw = localStorage.getItem(CACHE_KEY);
+      if (cachedRaw) {
+        const cached = JSON.parse(cachedRaw);
+        if (cached.slides?.length) setSlides(cached.slides);
+        if (cached.partners?.length) setPartners(shuffleArray(cached.partners));
+        if (cached.homeConfig) setHomeConfig((prev) => ({ ...prev, ...cached.homeConfig }));
+        if (cached.agencies?.length) setAgencies(shuffleArray(cached.agencies));
+        if (cached.sponsors?.length) setSponsors(cached.sponsors);
+        if (cached.supporters?.length) setSupporters(cached.supporters);
+      } else {
+        setPartners((prev) => shuffleArray(prev));
+      }
+    } catch {
+      setPartners((prev) => shuffleArray(prev));
+    }
 
-    async function loadContent() {
+    // 2. Busca todas as coleções do Firestore EM PARALELO (6x mais rápido)
+    async function loadContentParallel() {
       try {
-        const slidesSnap = await getDocs(
-          query(collection(db, "slides"), orderBy("order", "asc"))
-        );
-        if (!slidesSnap.empty) {
-          setSlides(slidesSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
-        }
+        const [
+          slidesSnap,
+          partnersSnap,
+          cfgSnap,
+          agSnap,
+          spSnap,
+          supSnap
+        ] = await Promise.all([
+          getDocs(query(collection(db, "slides"), orderBy("order", "asc"))),
+          getDocs(collection(db, "experiencias")),
+          getDoc(doc(db, "config", "home")),
+          getDocs(collection(db, "agencias")),
+          getDocs(collection(db, "patrocinadores")),
+          getDocs(collection(db, "apoio"))
+        ]);
 
-        const partnersSnap = await getDocs(collection(db, "experiencias"));
-        if (!partnersSnap.empty) {
-          const loaded = partnersSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
-          setPartners(shuffleArray(loaded));
-        }
+        const nextSlides = !slidesSnap.empty
+          ? slidesSnap.docs.map((d) => ({ id: d.id, ...d.data() }))
+          : DEFAULT_SLIDES;
 
-        const cfgSnap = await getDoc(doc(db, "config", "home"));
-        if (cfgSnap.exists()) {
-          setHomeConfig((prev) => ({ ...prev, ...cfgSnap.data() }));
-        }
+        const nextPartners = !partnersSnap.empty
+          ? partnersSnap.docs.map((d) => ({ id: d.id, ...d.data() }))
+          : DEFAULT_PARTNERS;
 
-        const agSnap = await getDocs(collection(db, "agencias"));
-        if (!agSnap.empty) {
-          setAgencies(shuffleArray(agSnap.docs.map((d) => ({ id: d.id, ...d.data() }))));
-        }
+        const nextConfig = cfgSnap.exists()
+          ? { ...DEFAULT_HOME_CONFIG, ...cfgSnap.data() }
+          : DEFAULT_HOME_CONFIG;
 
-        const spSnap = await getDocs(collection(db, "patrocinadores"));
-        if (!spSnap.empty) {
-          setSponsors(spSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
-        }
+        const nextAgencies = !agSnap.empty
+          ? agSnap.docs.map((d) => ({ id: d.id, ...d.data() }))
+          : DEFAULT_AGENCIES;
 
-        const supSnap = await getDocs(collection(db, "apoio"));
-        if (!supSnap.empty) {
-          setSupporters(supSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
+        const nextSponsors = !spSnap.empty
+          ? spSnap.docs.map((d) => ({ id: d.id, ...d.data() }))
+          : DEFAULT_SPONSORS;
+
+        const nextSupporters = !supSnap.empty
+          ? supSnap.docs.map((d) => ({ id: d.id, ...d.data() }))
+          : DEFAULT_SUPPORTERS;
+
+        setSlides(nextSlides);
+        setPartners(shuffleArray(nextPartners));
+        setHomeConfig(nextConfig);
+        setAgencies(shuffleArray(nextAgencies));
+        setSponsors(nextSponsors);
+        setSupporters(nextSupporters);
+
+        // Atualiza cache local para próximos acessos instantâneos
+        try {
+          localStorage.setItem(
+            CACHE_KEY,
+            JSON.stringify({
+              slides: nextSlides,
+              partners: nextPartners,
+              homeConfig: nextConfig,
+              agencies: nextAgencies,
+              sponsors: nextSponsors,
+              supporters: nextSupporters
+            })
+          );
+        } catch {
+          // Ignora limite de storage
         }
       } catch {
-        // Mantém fallback padrão
+        // Mantém dados atuais
       }
     }
-    loadContent();
+
+    loadContentParallel();
   }, []);
 
   const activePartners = useMemo(
@@ -182,7 +235,7 @@ export default function HomeClient({ lang = "pt" }) {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredPartners.map((item) => {
+            {filteredPartners.map((item, idx) => {
               const name = isEn ? item.nameEn || item.namePt : item.namePt;
               const category = isEn
                 ? item.categoryEn || item.categoryPt
@@ -205,9 +258,10 @@ export default function HomeClient({ lang = "pt" }) {
                     className="relative aspect-[3/2] w-full overflow-hidden bg-slate-100 block"
                   >
                     <img
-                      src={item.image}
+                      src={optimizeCloudinaryUrl(item.image, 720)}
                       alt={name}
-                      loading="lazy"
+                      loading={idx < 3 ? "eager" : "lazy"}
+                      decoding="async"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                     <span className="absolute top-3 right-3 px-3 py-1 rounded-full bg-white/95 text-slate-700 text-[10px] font-bold uppercase tracking-wider shadow-sm">
@@ -320,8 +374,9 @@ export default function HomeClient({ lang = "pt" }) {
               className="block rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-shadow"
             >
               <img
-                src={homeConfig.bannerAdesoesImg}
+                src={optimizeCloudinaryUrl(homeConfig.bannerAdesoesImg, 1200)}
                 alt="Novas Adesões - Rota Além das Águas"
+                loading="lazy"
                 className="w-full h-auto object-cover"
               />
             </a>
@@ -331,6 +386,7 @@ export default function HomeClient({ lang = "pt" }) {
                 <img
                   src="https://rotaalemdasaguas.com.br/wp-content/uploads/2026/06/LOGO-OFICIAL-ROTA_BCO.fw_.png"
                   alt="Rota Além das Águas"
+                  loading="lazy"
                   className="h-14 w-auto object-contain bg-teal-950 p-2 rounded-xl"
                 />
               </div>
@@ -377,8 +433,9 @@ export default function HomeClient({ lang = "pt" }) {
               className="block rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-shadow"
             >
               <img
-                src={homeConfig.bannerCatalogoImg}
+                src={optimizeCloudinaryUrl(homeConfig.bannerCatalogoImg, 1200)}
                 alt="Catálogo / Book de Experiências"
+                loading="lazy"
                 className="w-full h-auto object-cover"
               />
             </a>
@@ -414,7 +471,6 @@ export default function HomeClient({ lang = "pt" }) {
             </div>
           )}
 
-          {/* Banners Extras Adicionados no Painel */}
           {extraBanners.map((b, i) => (
             <a
               key={b.id || i}
@@ -424,15 +480,16 @@ export default function HomeClient({ lang = "pt" }) {
               className="block rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-shadow"
             >
               <img
-                src={b.image}
+                src={optimizeCloudinaryUrl(b.image, 1200)}
                 alt={b.title || "Banner Rota Além das Águas"}
+                loading="lazy"
                 className="w-full h-auto object-cover"
               />
             </a>
           ))}
         </section>
 
-        {/* 3. SEÇÃO DO VÍDEO HORIZONTAL */}
+        {/* 3. SEÇÃO DO VÍDEO HORIZONTAL (CARREGA SOMENTE AO DAR PLAY NO 4G/5G) */}
         <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-14 text-center">
           <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-teal-50 border border-teal-200/80 text-teal-700 text-[11px] font-extrabold uppercase tracking-wider mb-3">
             <Play className="w-3 h-3 fill-current" />
@@ -457,15 +514,36 @@ export default function HomeClient({ lang = "pt" }) {
               : "Prepare-se para viver momentos inesquecíveis. Assista ao vídeo e sinta um pouco do que espera por você na Rota Além das Águas."}
           </p>
 
-          <div className="aspect-video w-full rounded-3xl overflow-hidden bg-slate-950 shadow-xl border-4 border-white">
-            <video
-              src={homeConfig.promoVideoUrl}
-              poster={homeConfig.promoVideoPoster}
-              controls
-              playsInline
-              preload="metadata"
-              className="w-full h-full object-cover"
-            />
+          <div className="aspect-video w-full rounded-3xl overflow-hidden bg-slate-950 shadow-xl border-4 border-white relative">
+            {playPromoVideo ? (
+              <video
+                src={homeConfig.promoVideoUrl}
+                poster={optimizeCloudinaryUrl(homeConfig.promoVideoPoster, 960)}
+                controls
+                autoPlay
+                playsInline
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <button
+                type="button"
+                onClick={() => setPlayPromoVideo(true)}
+                className="w-full h-full relative group flex items-center justify-center cursor-pointer"
+                aria-label="Assistir Vídeo"
+              >
+                <img
+                  src={optimizeCloudinaryUrl(homeConfig.promoVideoPoster, 960)}
+                  alt="Vídeo Rota Além das Águas"
+                  loading="lazy"
+                  className="w-full h-full object-cover opacity-80 group-hover:scale-105 transition-transform duration-500"
+                />
+                <div className="absolute inset-0 bg-black/30 flex items-center justify-center">
+                  <span className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-teal-600/95 group-hover:bg-teal-500 text-white flex items-center justify-center shadow-2xl transition-transform group-hover:scale-110">
+                    <Play className="w-8 h-8 fill-current ml-1" />
+                  </span>
+                </div>
+              </button>
+            )}
           </div>
         </section>
 
@@ -473,8 +551,9 @@ export default function HomeClient({ lang = "pt" }) {
         <section className="relative bg-slate-800 text-white py-16 sm:py-20 overflow-hidden">
           {homeConfig.bannerDestinoImg && (
             <img
-              src={homeConfig.bannerDestinoImg}
+              src={optimizeCloudinaryUrl(homeConfig.bannerDestinoImg, 1000)}
               alt=""
+              loading="lazy"
               className="absolute inset-0 w-full h-full object-cover opacity-50"
             />
           )}
@@ -543,8 +622,9 @@ export default function HomeClient({ lang = "pt" }) {
             <div className="md:col-span-7">
               <div className="bg-white rounded-3xl p-3 border border-slate-200/80 shadow-md">
                 <img
-                  src={homeConfig.mapaComoChegarImg}
+                  src={optimizeCloudinaryUrl(homeConfig.mapaComoChegarImg, 900)}
                   alt="Mapa Como Chegar em Caldas Novas, Rio Quente e Piracanjuba"
+                  loading="lazy"
                   className="w-full h-auto rounded-2xl object-contain"
                 />
               </div>
@@ -556,8 +636,9 @@ export default function HomeClient({ lang = "pt" }) {
         <section className="relative bg-teal-900 text-white py-12 sm:py-14 overflow-hidden">
           {homeConfig.bannerVoosImg && (
             <img
-              src={homeConfig.bannerVoosImg}
+              src={optimizeCloudinaryUrl(homeConfig.bannerVoosImg, 1000)}
               alt=""
+              loading="lazy"
               className="absolute inset-0 w-full h-full object-cover opacity-50"
             />
           )}
@@ -623,8 +704,9 @@ export default function HomeClient({ lang = "pt" }) {
             <div className="lg:col-span-6">
               <div className="aspect-[3/2] rounded-3xl overflow-hidden shadow-lg border border-slate-200/80">
                 <img
-                  src={homeConfig.essenciaImg}
+                  src={optimizeCloudinaryUrl(homeConfig.essenciaImg, 900)}
                   alt="Nossa Essência - Rota Além das Águas"
+                  loading="lazy"
                   className="w-full h-full object-cover"
                 />
               </div>
@@ -650,8 +732,9 @@ export default function HomeClient({ lang = "pt" }) {
                 >
                   <div className="aspect-[3/2] w-full rounded-xl overflow-hidden bg-slate-50 flex items-center justify-center">
                     <img
-                      src={ag.logo}
+                      src={optimizeCloudinaryUrl(ag.logo, 600)}
                       alt={ag.name}
+                      loading="lazy"
                       className="w-full h-full object-cover"
                     />
                   </div>
@@ -701,8 +784,9 @@ export default function HomeClient({ lang = "pt" }) {
                 >
                   {sp.image ? (
                     <img
-                      src={sp.image}
+                      src={optimizeCloudinaryUrl(sp.image, 720)}
                       alt={sp.title}
+                      loading="lazy"
                       className="w-full h-full object-cover"
                     />
                   ) : (
@@ -750,8 +834,9 @@ export default function HomeClient({ lang = "pt" }) {
                   <div className="w-32 h-32 sm:w-36 sm:h-36 rounded-3xl bg-white border border-slate-200/80 shadow-sm p-4 flex items-center justify-center mb-3">
                     {sup.logo ? (
                       <img
-                        src={sup.logo}
+                        src={optimizeCloudinaryUrl(sup.logo, 400)}
                         alt={sup.name}
+                        loading="lazy"
                         className="max-h-full max-w-full object-contain"
                       />
                     ) : (
