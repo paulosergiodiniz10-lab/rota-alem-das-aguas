@@ -1,0 +1,24 @@
+{
+  "name": "Rota Além das Águas - Experiências",
+  "short_name": "Rota Águas",
+  "description": "Explore experiências autênticas de gastronomia, cultura, bem-estar e natureza em Caldas Novas, Rio Quente e Piracanjuba.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#042f2e",
+  "theme_color": "#0d9488",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "https://ldsite.com.br/wp-content/uploads/2026/05/favicon.fw_.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "https://ldsite.com.br/wp-content/uploads/2026/05/favicon.fw_.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
