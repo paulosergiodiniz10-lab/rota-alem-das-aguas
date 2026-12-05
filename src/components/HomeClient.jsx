@@ -44,14 +44,13 @@ export default function HomeClient({ lang = "pt" }) {
   const [homeConfig, setHomeConfig] = useState(DEFAULT_HOME_CONFIG);
   const [agencies, setAgencies] = useState(DEFAULT_AGENCIES);
   const [sponsors, setSponsors] = useState(DEFAULT_SPONSORS);
-  const [supporters] = useState(DEFAULT_SUPPORTERS);
+  const [supporters, setSupporters] = useState(DEFAULT_SUPPORTERS);
 
   const [selectedCategory, setSelectedCategory] = useState("ALL");
   const [searchTerm, setSearchTerm] = useState("");
   const [videoModal, setVideoModal] = useState(null);
 
   useEffect(() => {
-    // Embaralha imediatamente no cliente a cada acesso
     setPartners((prev) => shuffleArray(prev));
 
     async function loadContent() {
@@ -83,8 +82,13 @@ export default function HomeClient({ lang = "pt" }) {
         if (!spSnap.empty) {
           setSponsors(spSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
         }
+
+        const supSnap = await getDocs(collection(db, "apoio"));
+        if (!supSnap.empty) {
+          setSupporters(supSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
+        }
       } catch {
-        // Mantém fallback embaralhado
+        // Mantém fallback padrão
       }
     }
     loadContent();
@@ -142,7 +146,7 @@ export default function HomeClient({ lang = "pt" }) {
       <HeroHeader slides={slides} lang={lang} />
 
       <main className="flex-1">
-        {/* 1. SEÇÃO CARDS DE EXPERIÊNCIAS (ORDEM ALEATÓRIA A CADA ACESSO) */}
+        {/* 1. SEÇÃO CARDS DE EXPERIÊNCIAS */}
         <section id="experiencias" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-8">
           <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 mb-8">
             <div className="relative flex-1 max-w-sm">
@@ -721,11 +725,17 @@ export default function HomeClient({ lang = "pt" }) {
               {supporters.map((sup) => (
                 <div key={sup.id} className="flex flex-col items-center text-center">
                   <div className="w-32 h-32 sm:w-36 sm:h-36 rounded-3xl bg-white border border-slate-200/80 shadow-sm p-4 flex items-center justify-center mb-3">
-                    <img
-                      src={sup.logo}
-                      alt={sup.name}
-                      className="max-h-full max-w-full object-contain"
-                    />
+                    {sup.logo ? (
+                      <img
+                        src={sup.logo}
+                        alt={sup.name}
+                        className="max-h-full max-w-full object-contain"
+                      />
+                    ) : (
+                      <span className="text-xs font-extrabold text-slate-400">
+                        {sup.name}
+                      </span>
+                    )}
                   </div>
                   <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 max-w-[140px]">
                     {sup.name}
