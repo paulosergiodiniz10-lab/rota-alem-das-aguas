@@ -26,7 +26,8 @@ import {
   DEFAULT_SLIDES,
   DEFAULT_HOME_CONFIG,
   DEFAULT_AGENCIES,
-  DEFAULT_SPONSORS
+  DEFAULT_SPONSORS,
+  DEFAULT_FOOTER_CONFIG
 } from "@/lib/defaultData";
 import {
   Lock,
@@ -101,6 +102,7 @@ export default function AdminPage() {
   const [slides, setSlides] = useState([]);
   const [clicks, setClicks] = useState([]);
   const [homeConfig, setHomeConfig] = useState(DEFAULT_HOME_CONFIG);
+  const [footerConfig, setFooterConfig] = useState(DEFAULT_FOOTER_CONFIG);
   const [agencies, setAgencies] = useState(DEFAULT_AGENCIES);
   const [sponsors, setSponsors] = useState(DEFAULT_SPONSORS);
 
@@ -146,6 +148,11 @@ export default function AdminPage() {
         setHomeConfig((prev) => ({ ...prev, ...cfgSnap.data() }));
       }
 
+      const ftSnap = await getDoc(doc(db, "config", "footer"));
+      if (ftSnap.exists()) {
+        setFooterConfig((prev) => ({ ...prev, ...ftSnap.data() }));
+      }
+
       const agSnap = await getDocs(collection(db, "agencias"));
       if (!agSnap.empty) {
         setAgencies(agSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
@@ -184,6 +191,7 @@ export default function AdminPage() {
         await setDoc(doc(db, "slides", s.id), s);
       }
       await setDoc(doc(db, "config", "home"), DEFAULT_HOME_CONFIG);
+      await setDoc(doc(db, "config", "footer"), DEFAULT_FOOTER_CONFIG);
       for (const ag of DEFAULT_AGENCIES) {
         await setDoc(doc(db, "agencias", ag.id), ag);
       }
@@ -312,13 +320,14 @@ export default function AdminPage() {
     setBusy(true);
     try {
       await setDoc(doc(db, "config", "home"), homeConfig);
+      await setDoc(doc(db, "config", "footer"), footerConfig);
       for (const ag of agencies) {
         await setDoc(doc(db, "agencias", ag.id), ag);
       }
       for (const sp of sponsors) {
         await setDoc(doc(db, "patrocinadores", sp.id), sp);
       }
-      notify("Banners, vídeo e seções da Home atualizados!");
+      notify("Banners, vídeo, parceiros e rodapé salvos com sucesso!");
     } catch (err) {
       alert("Erro ao salvar seções: " + err.message);
     } finally {
@@ -476,7 +485,7 @@ export default function AdminPage() {
               }`}
             >
               <LayoutTemplate className="w-4 h-4" />
-              Banners, Vídeo & Parceiros
+              Banners, Vídeo, Parceiros & Rodapé
             </button>
 
             <button
@@ -623,7 +632,7 @@ export default function AdminPage() {
           </div>
         )}
 
-        {/* ABA 3: BANNERS, VÍDEO HORIZONTAL, COMO CHEGAR, ESSÊNCIA E PARCEIROS */}
+        {/* ABA 3: BANNERS, VÍDEO HORIZONTAL, COMO CHEGAR, ESSÊNCIA, PARCEIROS & RODAPÉ */}
         {tab === "secoes" && (
           <form onSubmit={handleSaveHomeSections} className="space-y-6 max-w-4xl">
             <div className="bg-white rounded-3xl border border-slate-200 p-6 space-y-4 shadow-sm">
@@ -854,6 +863,144 @@ export default function AdminPage() {
                   />
                 </div>
               ))}
+            </div>
+
+            <div className="bg-white rounded-3xl border border-slate-200 p-6 space-y-4 shadow-sm">
+              <h3 className="text-base font-extrabold text-slate-900">
+                5. Rodapé 100% Editável (Português & Inglês)
+              </h3>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    Descrição Institucional (PT)
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={footerConfig.descPt}
+                    onChange={(e) =>
+                      setFooterConfig({ ...footerConfig, descPt: e.target.value })
+                    }
+                    className="w-full px-3 py-2 rounded-xl border text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    Descrição Institucional (EN)
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={footerConfig.descEn}
+                    onChange={(e) =>
+                      setFooterConfig({ ...footerConfig, descEn: e.target.value })
+                    }
+                    className="w-full px-3 py-2 rounded-xl border text-xs"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    Cidades da Rota
+                  </label>
+                  <input
+                    type="text"
+                    value={footerConfig.citiesText}
+                    onChange={(e) =>
+                      setFooterConfig({ ...footerConfig, citiesText: e.target.value })
+                    }
+                    className="w-full px-3 py-2 rounded-xl border text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    @ do Instagram
+                  </label>
+                  <input
+                    type="text"
+                    value={footerConfig.instagramHandle}
+                    onChange={(e) =>
+                      setFooterConfig({
+                        ...footerConfig,
+                        instagramHandle: e.target.value
+                      })
+                    }
+                    className="w-full px-3 py-2 rounded-xl border text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    Link Completo Instagram
+                  </label>
+                  <input
+                    type="url"
+                    value={footerConfig.instagramUrl}
+                    onChange={(e) =>
+                      setFooterConfig({ ...footerConfig, instagramUrl: e.target.value })
+                    }
+                    className="w-full px-3 py-2 rounded-xl border text-xs"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    Texto Canal Oficial (PT)
+                  </label>
+                  <input
+                    type="text"
+                    value={footerConfig.socialDescPt}
+                    onChange={(e) =>
+                      setFooterConfig({ ...footerConfig, socialDescPt: e.target.value })
+                    }
+                    className="w-full px-3 py-2 rounded-xl border text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    Texto Direitos Autorais (PT)
+                  </label>
+                  <input
+                    type="text"
+                    value={footerConfig.copyrightPt}
+                    onChange={(e) =>
+                      setFooterConfig({ ...footerConfig, copyrightPt: e.target.value })
+                    }
+                    className="w-full px-3 py-2 rounded-xl border text-xs"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    Nome Desenvolvedor
+                  </label>
+                  <input
+                    type="text"
+                    value={footerConfig.devName}
+                    onChange={(e) =>
+                      setFooterConfig({ ...footerConfig, devName: e.target.value })
+                    }
+                    className="w-full px-3 py-2 rounded-xl border text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    Link Desenvolvedor
+                  </label>
+                  <input
+                    type="url"
+                    value={footerConfig.devUrl}
+                    onChange={(e) =>
+                      setFooterConfig({ ...footerConfig, devUrl: e.target.value })
+                    }
+                    className="w-full px-3 py-2 rounded-xl border text-xs"
+                  />
+                </div>
+              </div>
             </div>
 
             <button
