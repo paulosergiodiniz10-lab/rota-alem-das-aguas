@@ -7,6 +7,8 @@ import { db } from "@/lib/firebase";
 import { DEFAULT_FOOTER_CONFIG } from "@/lib/defaultData";
 import { Instagram, MapPin, Compass } from "lucide-react";
 
+const FOOTER_CACHE_KEY = "rota_footer_cache_v1";
+
 export default function Footer({ lang = "pt", customConfig = null }) {
   const isEn = lang === "en";
   const [cfg, setCfg] = useState(customConfig || DEFAULT_FOOTER_CONFIG);
@@ -16,11 +18,27 @@ export default function Footer({ lang = "pt", customConfig = null }) {
       setCfg((prev) => ({ ...prev, ...customConfig }));
       return;
     }
+
+    try {
+      const cachedRaw = localStorage.getItem(FOOTER_CACHE_KEY);
+      if (cachedRaw) {
+        setCfg((prev) => ({ ...prev, ...JSON.parse(cachedRaw) }));
+      }
+    } catch {
+      // Ignora erro de storage
+    }
+
     async function loadFooter() {
       try {
         const snap = await getDoc(doc(db, "config", "footer"));
         if (snap.exists()) {
-          setCfg((prev) => ({ ...prev, ...snap.data() }));
+          const data = snap.data();
+          setCfg((prev) => ({ ...prev, ...data }));
+          try {
+            localStorage.setItem(FOOTER_CACHE_KEY, JSON.stringify(data));
+          } catch {
+            // Ignora limite de storage
+          }
         }
       } catch {
         // Mantém fallback padrão
@@ -28,6 +46,8 @@ export default function Footer({ lang = "pt", customConfig = null }) {
     }
     loadFooter();
   }, [customConfig]);
+
+  const baseHome = isEn ? "/en" : "/";
 
   return (
     <footer className="bg-teal-950 text-teal-100">
@@ -68,29 +88,35 @@ export default function Footer({ lang = "pt", customConfig = null }) {
             <ul className="space-y-2.5 text-sm">
               <li>
                 <Link
-                  href={isEn ? "/en" : "/"}
+                  href={baseHome}
                   className="hover:text-white transition-colors"
                 >
                   {isEn ? "Home" : "Início"}
                 </Link>
               </li>
               <li>
-                <a href="#experiencias" className="hover:text-white transition-colors">
+                <Link
+                  href={`${baseHome}#experiencias`}
+                  className="hover:text-white transition-colors"
+                >
                   {isEn ? "Partner Experiences" : "Experiências Parceiras"}
-                </a>
+                </Link>
               </li>
               <li>
                 <Link
-                  href="/rota-catalogo-experiencias"
+                  href="/book-experiencias"
                   className="hover:text-white transition-colors"
                 >
                   {isEn ? "Digital Experience Catalog" : "Catálogo Digital de Experiências"}
                 </Link>
               </li>
               <li>
-                <a href="#como-chegar" className="hover:text-white transition-colors">
+                <Link
+                  href={`${baseHome}#como-chegar`}
+                  className="hover:text-white transition-colors"
+                >
                   {isEn ? "How to Get Here" : "Como Chegar"}
-                </a>
+                </Link>
               </li>
             </ul>
           </div>
