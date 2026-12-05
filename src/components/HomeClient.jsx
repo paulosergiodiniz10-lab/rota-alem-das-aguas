@@ -361,8 +361,8 @@ export default function HomeClient({ lang = "pt" }) {
           </div>
         </section>
 
-        {/* 2. SEÇÃO DOS BANNERS (ALTURA MÁXIMA DE 200PX) */}
-        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-4">
+        {/* 2. SEÇÃO DOS BANNERS (ALTURA MÁXIMA 200PX E ESPAÇAMENTO DOBRADO) */}
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
           {homeConfig.bannerAdesoesImg ? (
             <a
               href={homeConfig.bannerAdesoesLink || "#"}
