@@ -106,7 +106,10 @@ export default function AdminPage() {
   const [partners, setPartners] = useState([]);
   const [slides, setSlides] = useState([]);
   const [clicks, setClicks] = useState([]);
-  const [homeConfig, setHomeConfig] = useState(DEFAULT_HOME_CONFIG);
+  const [homeConfig, setHomeConfig] = useState({
+    ...DEFAULT_HOME_CONFIG,
+    extraBanners: []
+  });
   const [footerConfig, setFooterConfig] = useState(DEFAULT_FOOTER_CONFIG);
   const [agencies, setAgencies] = useState(DEFAULT_AGENCIES);
   const [sponsors, setSponsors] = useState(DEFAULT_SPONSORS);
@@ -156,7 +159,12 @@ export default function AdminPage() {
 
       const cfgSnap = await getDoc(doc(db, "config", "home"));
       if (cfgSnap.exists()) {
-        setHomeConfig((prev) => ({ ...prev, ...cfgSnap.data() }));
+        const data = cfgSnap.data();
+        setHomeConfig((prev) => ({
+          ...prev,
+          ...data,
+          extraBanners: Array.isArray(data.extraBanners) ? data.extraBanners : []
+        }));
       }
 
       const ftSnap = await getDoc(doc(db, "config", "footer"));
@@ -211,7 +219,10 @@ export default function AdminPage() {
       for (const s of DEFAULT_SLIDES) {
         await setDoc(doc(db, "slides", s.id), s);
       }
-      await setDoc(doc(db, "config", "home"), DEFAULT_HOME_CONFIG);
+      await setDoc(doc(db, "config", "home"), {
+        ...DEFAULT_HOME_CONFIG,
+        extraBanners: []
+      });
       await setDoc(doc(db, "config", "footer"), DEFAULT_FOOTER_CONFIG);
       for (const ag of DEFAULT_AGENCIES) {
         await setDoc(doc(db, "agencias", ag.id), ag);
@@ -380,6 +391,34 @@ export default function AdminPage() {
       await deleteDoc(doc(db, "slides", id));
       await loadAll();
       notify("Slide removido.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleDeleteAgency(id) {
+    if (!confirm("Remover esta agência parceira?")) return;
+    setBusy(true);
+    try {
+      await deleteDoc(doc(db, "agencias", id));
+      setAgencies((prev) => prev.filter((item) => item.id !== id));
+      notify("Agência removida!");
+    } catch (err) {
+      alert("Erro ao remover agência: " + err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleDeleteSponsor(id) {
+    if (!confirm("Remover este espaço de patrocínio?")) return;
+    setBusy(true);
+    try {
+      await deleteDoc(doc(db, "patrocinadores", id));
+      setSponsors((prev) => prev.filter((item) => item.id !== id));
+      notify("Patrocinador removido!");
+    } catch (err) {
+      alert("Erro ao remover patrocinador: " + err.message);
     } finally {
       setBusy(false);
     }
@@ -1186,18 +1225,48 @@ export default function AdminPage() {
         {/* ABA 5: BANNERS, VÍDEO, PARCEIROS, APOIO & RODAPÉ */}
         {tab === "secoes" && (
           <form onSubmit={handleSaveHomeSections} className="space-y-6 max-w-4xl">
+            {/* SEÇÃO 1: BANNERS ABAIXO DOS CARDS */}
             <div className="bg-white rounded-3xl border border-slate-200 p-6 space-y-4 shadow-sm">
-              <h3 className="text-base font-extrabold text-slate-900">
-                1. Banners Abaixo dos Cards
-              </h3>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-base font-extrabold text-slate-900">
+                    1. Banners Abaixo dos Cards (Proporção 3:1 — 1400 x 320 px)
+                  </h3>
+                  <p className="text-xs text-slate-500">
+                    Envie novas artes, altere os links de destino ou adicione banners extras.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setHomeConfig((prev) => ({
+                      ...prev,
+                      extraBanners: [
+                        ...(prev.extraBanners || []),
+                        {
+                          id: `banner-${Date.now()}`,
+                          title: "Banner Extra",
+                          image: "",
+                          link: ""
+                        }
+                      ]
+                    }))
+                  }
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-xs font-bold cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" /> Adicionar Banner Extra
+                </button>
+              </div>
 
-              <div className="p-4 rounded-2xl bg-slate-50 border space-y-2">
+              {/* Banner Novas Adesões */}
+              <div className="p-4 rounded-2xl bg-slate-50 border space-y-2.5">
                 <div className="flex items-center justify-between">
                   <label className="text-xs font-extrabold text-slate-800">
                     Banner Novas Adesões • Proporção: <span className="px-2 py-0.5 rounded bg-teal-600 text-white">3:1</span> (1400 x 320 px)
                   </label>
-                  <label className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-teal-600 text-white text-xs font-bold cursor-pointer">
-                    <Upload className="w-3.5 h-3.5" /> Enviar Arte
+                  <label className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold cursor-pointer">
+                    <Upload className="w-3.5 h-3.5" />
+                    {uploading ? "..." : "Enviar Foto"}
                     <input
                       type="file"
                       accept="image/*"
@@ -1210,24 +1279,37 @@ export default function AdminPage() {
                     />
                   </label>
                 </div>
-                <input
-                  type="text"
-                  placeholder="Deixe vazio para usar o banner padrão ou cole URL da imagem"
-                  value={homeConfig.bannerAdesoesImg}
-                  onChange={(e) =>
-                    setHomeConfig({ ...homeConfig, bannerAdesoesImg: e.target.value })
-                  }
-                  className="w-full px-3 py-2 rounded-xl border text-xs bg-white"
-                />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <input
+                    type="text"
+                    placeholder="URL da Imagem (deixe vazio p/ padrão)"
+                    value={homeConfig.bannerAdesoesImg}
+                    onChange={(e) =>
+                      setHomeConfig({ ...homeConfig, bannerAdesoesImg: e.target.value })
+                    }
+                    className="w-full px-3 py-2 rounded-xl border text-xs bg-white"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Link de Destino (ex: https://wa.me/...)"
+                    value={homeConfig.bannerAdesoesLink}
+                    onChange={(e) =>
+                      setHomeConfig({ ...homeConfig, bannerAdesoesLink: e.target.value })
+                    }
+                    className="w-full px-3 py-2 rounded-xl border text-xs bg-white"
+                  />
+                </div>
               </div>
 
-              <div className="p-4 rounded-2xl bg-slate-50 border space-y-2">
+              {/* Banner Catálogo / Book */}
+              <div className="p-4 rounded-2xl bg-slate-50 border space-y-2.5">
                 <div className="flex items-center justify-between">
                   <label className="text-xs font-extrabold text-slate-800">
                     Banner Catálogo / Book de Experiências • Proporção: <span className="px-2 py-0.5 rounded bg-teal-600 text-white">3:1</span> (1400 x 320 px)
                   </label>
-                  <label className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-teal-600 text-white text-xs font-bold cursor-pointer">
-                    <Upload className="w-3.5 h-3.5" /> Enviar Arte
+                  <label className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold cursor-pointer">
+                    <Upload className="w-3.5 h-3.5" />
+                    {uploading ? "..." : "Enviar Foto"}
                     <input
                       type="file"
                       accept="image/*"
@@ -1240,18 +1322,97 @@ export default function AdminPage() {
                     />
                   </label>
                 </div>
-                <input
-                  type="text"
-                  placeholder="Deixe vazio para usar o banner padrão ou cole URL da imagem"
-                  value={homeConfig.bannerCatalogoImg}
-                  onChange={(e) =>
-                    setHomeConfig({ ...homeConfig, bannerCatalogoImg: e.target.value })
-                  }
-                  className="w-full px-3 py-2 rounded-xl border text-xs bg-white"
-                />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <input
+                    type="text"
+                    placeholder="URL da Imagem (deixe vazio p/ padrão)"
+                    value={homeConfig.bannerCatalogoImg}
+                    onChange={(e) =>
+                      setHomeConfig({ ...homeConfig, bannerCatalogoImg: e.target.value })
+                    }
+                    className="w-full px-3 py-2 rounded-xl border text-xs bg-white"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Link de Destino (padrão: /book-experiencias)"
+                    value={homeConfig.bannerCatalogoLink}
+                    onChange={(e) =>
+                      setHomeConfig({ ...homeConfig, bannerCatalogoLink: e.target.value })
+                    }
+                    className="w-full px-3 py-2 rounded-xl border text-xs bg-white"
+                  />
+                </div>
               </div>
+
+              {/* Banners Extras */}
+              {(homeConfig.extraBanners || []).map((b, idx) => (
+                <div key={b.id || idx} className="p-4 rounded-2xl bg-teal-50/50 border border-teal-200/80 space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-extrabold text-teal-950">
+                      Banner Extra #{idx + 1} • Proporção 3:1 (1400 x 320 px)
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <label className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold cursor-pointer">
+                        <Upload className="w-3.5 h-3.5" />
+                        {uploading ? "..." : "Enviar Foto"}
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={(e) =>
+                            handleUploadImage(e.target.files?.[0], (url) => {
+                              const copy = [...(homeConfig.extraBanners || [])];
+                              copy[idx] = { ...b, image: url };
+                              setHomeConfig({ ...homeConfig, extraBanners: copy });
+                            })
+                          }
+                        />
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setHomeConfig({
+                            ...homeConfig,
+                            extraBanners: (homeConfig.extraBanners || []).filter(
+                              (_, i) => i !== idx
+                            )
+                          })
+                        }
+                        className="p-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 cursor-pointer"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <input
+                      type="text"
+                      placeholder="URL da Imagem do Banner"
+                      value={b.image}
+                      onChange={(e) => {
+                        const copy = [...(homeConfig.extraBanners || [])];
+                        copy[idx] = { ...b, image: e.target.value };
+                        setHomeConfig({ ...homeConfig, extraBanners: copy });
+                      }}
+                      className="w-full px-3 py-2 rounded-xl border text-xs bg-white"
+                    />
+                    <input
+                      type="text"
+                      placeholder="Link de Destino (https://... ou /pagina)"
+                      value={b.link}
+                      onChange={(e) => {
+                        const copy = [...(homeConfig.extraBanners || [])];
+                        copy[idx] = { ...b, link: e.target.value };
+                        setHomeConfig({ ...homeConfig, extraBanners: copy });
+                      }}
+                      className="w-full px-3 py-2 rounded-xl border text-xs bg-white"
+                    />
+                  </div>
+                </div>
+              ))}
             </div>
 
+            {/* SEÇÃO 2: VÍDEO, MAPA & NOSSA ESSÊNCIA */}
             <div className="bg-white rounded-3xl border border-slate-200 p-6 space-y-4 shadow-sm">
               <h3 className="text-base font-extrabold text-slate-900">
                 2. Vídeo Horizontal (16:9), Mapa Como Chegar (1:1) & Nossa Essência (3:2)
@@ -1330,90 +1491,252 @@ export default function AdminPage() {
               </div>
             </div>
 
+            {/* SEÇÃO 3: AGÊNCIAS PARCEIRAS */}
             <div className="bg-white rounded-3xl border border-slate-200 p-6 space-y-4 shadow-sm">
-              <h3 className="text-base font-extrabold text-slate-900">
-                3. Agências Parceiras (Proporção 3:2 — 900 x 600 px)
-              </h3>
-              {agencies.map((ag, idx) => (
-                <div key={ag.id} className="grid grid-cols-1 sm:grid-cols-3 gap-2 p-3 rounded-xl bg-slate-50 border">
-                  <input
-                    type="text"
-                    value={ag.name}
-                    onChange={(e) => {
-                      const copy = [...agencies];
-                      copy[idx] = { ...ag, name: e.target.value };
-                      setAgencies(copy);
-                    }}
-                    placeholder="Nome Agência"
-                    className="px-3 py-2 rounded-lg border bg-white text-xs"
-                  />
-                  <input
-                    type="text"
-                    value={ag.logo}
-                    onChange={(e) => {
-                      const copy = [...agencies];
-                      copy[idx] = { ...ag, logo: e.target.value };
-                      setAgencies(copy);
-                    }}
-                    placeholder="URL Logo 3:2"
-                    className="px-3 py-2 rounded-lg border bg-white text-xs"
-                  />
-                  <input
-                    type="text"
-                    value={ag.whatsapp}
-                    onChange={(e) => {
-                      const copy = [...agencies];
-                      copy[idx] = { ...ag, whatsapp: e.target.value };
-                      setAgencies(copy);
-                    }}
-                    placeholder="Link WhatsApp"
-                    className="px-3 py-2 rounded-lg border bg-white text-xs"
-                  />
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-base font-extrabold text-slate-900">
+                    3. Agências Parceiras (Proporção 3:2 — 900 x 600 px)
+                  </h3>
+                  <p className="text-xs text-slate-500">
+                    Envie as logos das agências parceiras, configure WhatsApp/Instagram ou adicione novas.
+                  </p>
                 </div>
-              ))}
+                <button
+                  type="button"
+                  onClick={() =>
+                    setAgencies((prev) => [
+                      ...prev,
+                      {
+                        id: `agencia-${Date.now()}`,
+                        name: "Nova Agência",
+                        logo: "",
+                        whatsapp: "",
+                        instagram: ""
+                      }
+                    ])
+                  }
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-xs font-bold cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" /> Adicionar Agência
+                </button>
+              </div>
+
+              <div className="space-y-3">
+                {agencies.map((ag, idx) => (
+                  <div
+                    key={ag.id}
+                    className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex flex-col sm:flex-row items-center gap-3"
+                  >
+                    <div className="w-24 h-16 rounded-xl bg-white border border-slate-200 flex items-center justify-center overflow-hidden shrink-0">
+                      {ag.logo ? (
+                        <img
+                          src={ag.logo}
+                          alt={ag.name}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <span className="text-[10px] font-bold text-slate-400">
+                          Sem Foto
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="flex-1 w-full grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <input
+                        type="text"
+                        value={ag.name}
+                        onChange={(e) => {
+                          const copy = [...agencies];
+                          copy[idx] = { ...ag, name: e.target.value };
+                          setAgencies(copy);
+                        }}
+                        placeholder="Nome da Agência"
+                        className="px-3 py-2 rounded-lg border bg-white text-xs font-semibold"
+                      />
+                      <input
+                        type="text"
+                        value={ag.logo}
+                        onChange={(e) => {
+                          const copy = [...agencies];
+                          copy[idx] = { ...ag, logo: e.target.value };
+                          setAgencies(copy);
+                        }}
+                        placeholder="URL Logo 3:2 (ou envie ao lado)"
+                        className="px-3 py-2 rounded-lg border bg-white text-xs"
+                      />
+                      <input
+                        type="text"
+                        value={ag.whatsapp || ""}
+                        onChange={(e) => {
+                          const copy = [...agencies];
+                          copy[idx] = { ...ag, whatsapp: e.target.value };
+                          setAgencies(copy);
+                        }}
+                        placeholder="Link WhatsApp"
+                        className="px-3 py-2 rounded-lg border bg-white text-xs"
+                      />
+                      <input
+                        type="text"
+                        value={ag.instagram || ""}
+                        onChange={(e) => {
+                          const copy = [...agencies];
+                          copy[idx] = { ...ag, instagram: e.target.value };
+                          setAgencies(copy);
+                        }}
+                        placeholder="Link Instagram"
+                        className="px-3 py-2 rounded-lg border bg-white text-xs"
+                      />
+                    </div>
+
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <label className="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold cursor-pointer">
+                        <Upload className="w-3.5 h-3.5" />
+                        {uploading ? "..." : "Enviar Foto"}
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={(e) =>
+                            handleUploadImage(e.target.files?.[0], (url) => {
+                              const copy = [...agencies];
+                              copy[idx] = { ...ag, logo: url };
+                              setAgencies(copy);
+                            })
+                          }
+                        />
+                      </label>
+
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteAgency(ag.id)}
+                        title="Remover agência"
+                        className="p-2 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 cursor-pointer"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
 
+            {/* SEÇÃO 4: PATROCÍNIO OFICIAL / ANUNCIE AQUI */}
             <div className="bg-white rounded-3xl border border-slate-200 p-6 space-y-4 shadow-sm">
-              <h3 className="text-base font-extrabold text-slate-900">
-                4. Patrocínio Oficial / Anuncie Aqui (Proporção 16:9 — 960 x 540 px)
-              </h3>
-              {sponsors.map((sp, idx) => (
-                <div key={sp.id} className="grid grid-cols-1 sm:grid-cols-3 gap-2 p-3 rounded-xl bg-slate-50 border">
-                  <input
-                    type="text"
-                    value={sp.title}
-                    onChange={(e) => {
-                      const copy = [...sponsors];
-                      copy[idx] = { ...sp, title: e.target.value };
-                      setSponsors(copy);
-                    }}
-                    placeholder="Título"
-                    className="px-3 py-2 rounded-lg border bg-white text-xs"
-                  />
-                  <input
-                    type="text"
-                    value={sp.image}
-                    onChange={(e) => {
-                      const copy = [...sponsors];
-                      copy[idx] = { ...sp, image: e.target.value };
-                      setSponsors(copy);
-                    }}
-                    placeholder="URL Banner 16:9 (opcional)"
-                    className="px-3 py-2 rounded-lg border bg-white text-xs"
-                  />
-                  <input
-                    type="text"
-                    value={sp.link}
-                    onChange={(e) => {
-                      const copy = [...sponsors];
-                      copy[idx] = { ...sp, link: e.target.value };
-                      setSponsors(copy);
-                    }}
-                    placeholder="Link destino"
-                    className="px-3 py-2 rounded-lg border bg-white text-xs"
-                  />
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-base font-extrabold text-slate-900">
+                    4. Patrocínio Oficial / Anuncie Aqui (Proporção 16:9 — 960 x 540 px)
+                  </h3>
+                  <p className="text-xs text-slate-500">
+                    Envie os banners dos patrocinadores oficiais ou adicione novos espaços.
+                  </p>
                 </div>
-              ))}
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSponsors((prev) => [
+                      ...prev,
+                      {
+                        id: `pat-${Date.now()}`,
+                        title: `Anuncie Aqui ${prev.length + 1}`,
+                        image: "",
+                        link: ""
+                      }
+                    ])
+                  }
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-xs font-bold cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" /> Adicionar Banner Patrocínio
+                </button>
+              </div>
+
+              <div className="space-y-3">
+                {sponsors.map((sp, idx) => (
+                  <div
+                    key={sp.id}
+                    className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex flex-col sm:flex-row items-center gap-3"
+                  >
+                    <div className="w-28 h-16 rounded-xl bg-white border border-slate-200 flex items-center justify-center overflow-hidden shrink-0">
+                      {sp.image ? (
+                        <img
+                          src={sp.image}
+                          alt={sp.title}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <span className="text-[10px] font-bold text-slate-400 text-center px-1">
+                          Anuncie Aqui
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="flex-1 w-full grid grid-cols-1 sm:grid-cols-3 gap-2">
+                      <input
+                        type="text"
+                        value={sp.title}
+                        onChange={(e) => {
+                          const copy = [...sponsors];
+                          copy[idx] = { ...sp, title: e.target.value };
+                          setSponsors(copy);
+                        }}
+                        placeholder="Título do Espaço"
+                        className="px-3 py-2 rounded-lg border bg-white text-xs font-semibold"
+                      />
+                      <input
+                        type="text"
+                        value={sp.image}
+                        onChange={(e) => {
+                          const copy = [...sponsors];
+                          copy[idx] = { ...sp, image: e.target.value };
+                          setSponsors(copy);
+                        }}
+                        placeholder="URL Banner 16:9 (ou envie ao lado)"
+                        className="px-3 py-2 rounded-lg border bg-white text-xs"
+                      />
+                      <input
+                        type="text"
+                        value={sp.link}
+                        onChange={(e) => {
+                          const copy = [...sponsors];
+                          copy[idx] = { ...sp, link: e.target.value };
+                          setSponsors(copy);
+                        }}
+                        placeholder="Link de Destino"
+                        className="px-3 py-2 rounded-lg border bg-white text-xs"
+                      />
+                    </div>
+
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <label className="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold cursor-pointer">
+                        <Upload className="w-3.5 h-3.5" />
+                        {uploading ? "..." : "Enviar Foto"}
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={(e) =>
+                            handleUploadImage(e.target.files?.[0], (url) => {
+                              const copy = [...sponsors];
+                              copy[idx] = { ...sp, image: url };
+                              setSponsors(copy);
+                            })
+                          }
+                        />
+                      </label>
+
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteSponsor(sp.id)}
+                        title="Remover patrocinador"
+                        className="p-2 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 cursor-pointer"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
 
             {/* SEÇÃO 5: APOIO INSTITUCIONAL (1:1 — 500 x 500 px) */}
