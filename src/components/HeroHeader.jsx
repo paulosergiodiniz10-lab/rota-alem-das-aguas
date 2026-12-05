@@ -1,0 +1,190 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import Link from "next/link";
+import { ChevronLeft, ChevronRight, MapPin } from "lucide-react";
+
+export default function HeroHeader({ slides = [], lang = "pt" }) {
+  const [current, setCurrent] = useState(0);
+  const activeSlides = slides.filter((s) => s.active !== false);
+
+  useEffect(() => {
+    if (activeSlides.length <= 1) return;
+    const timer = setInterval(() => {
+      setCurrent((prev) => (prev + 1) % activeSlides.length);
+    }, 6000);
+    return () => clearInterval(timer);
+  }, [activeSlides.length]);
+
+  const prevSlide = () => {
+    setCurrent((prev) => (prev - 1 + activeSlides.length) % activeSlides.length);
+  };
+
+  const nextSlide = () => {
+    setCurrent((prev) => (prev + 1) % activeSlides.length);
+  };
+
+  const slide = activeSlides[current] || activeSlides[0];
+
+  const badge = lang === "en" ? slide?.badgeEn || slide?.badgePt : slide?.badgePt;
+  const title = lang === "en" ? slide?.titleEn || slide?.titlePt : slide?.titlePt;
+  const subtitle =
+    lang === "en" ? slide?.subtitleEn || slide?.subtitlePt : slide?.subtitlePt;
+
+  return (
+    <header className="relative bg-teal-950 text-white overflow-hidden">
+      {/* Barra Superior com Logo Oficial e Bandeiras PT / EN */}
+      <nav className="relative z-30 bg-teal-950/85 backdrop-blur-md border-b border-white/10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-24 sm:h-28 flex items-center justify-between gap-4">
+          <Link
+            href={lang === "en" ? "/en" : "/"}
+            className="flex items-center gap-3 shrink-0 transition-transform hover:scale-105"
+            title="Rota Além das Águas"
+          >
+            <img
+              src="https://rotaalemdasaguas.com.br/wp-content/uploads/2026/06/LOGO-OFICIAL-ROTA_BCO.fw_.png"
+              alt="Logo Rota Além das Águas"
+              className="h-16 sm:h-20 w-auto object-contain sombra-relevo"
+            />
+          </Link>
+
+          <div className="hidden md:flex items-center gap-6 text-sm font-medium text-teal-100">
+            <a href="#experiencias" className="hover:text-white transition-colors">
+              {lang === "en" ? "Experiences" : "Experiências"}
+            </a>
+            <Link
+              href="/rota-catalogo-experiencias"
+              className="hover:text-white transition-colors"
+            >
+              {lang === "en" ? "Catalog" : "Catálogo"}
+            </Link>
+            <a href="#como-chegar" className="hover:text-white transition-colors">
+              {lang === "en" ? "How to Get Here" : "Como Chegar"}
+            </a>
+            <a href="#nossa-essencia" className="hover:text-white transition-colors">
+              {lang === "en" ? "Our Essence" : "Nossa Essência"}
+            </a>
+          </div>
+
+          {/* Seletor de Idiomas */}
+          <div className="flex items-center gap-3 sm:gap-4 bg-white/10 px-3.5 py-2 rounded-full border border-white/15">
+            <Link
+              href="/"
+              className={`flex items-center gap-1.5 transition-all hover:scale-110 ${
+                lang === "pt" ? "opacity-100 scale-105" : "opacity-60 hover:opacity-100"
+              }`}
+              title="Português"
+            >
+              <img
+                src="https://flagcdn.com/w40/br.png"
+                alt="Brasil"
+                className="w-6 sm:w-7 h-auto rounded-[3px] shadow"
+              />
+              <span className="text-xs font-bold hidden sm:inline">PT</span>
+            </Link>
+            <span className="w-px h-4 bg-white/20" />
+            <Link
+              href="/en"
+              className={`flex items-center gap-1.5 transition-all hover:scale-110 ${
+                lang === "en" ? "opacity-100 scale-105" : "opacity-60 hover:opacity-100"
+              }`}
+              title="English"
+            >
+              <img
+                src="https://flagcdn.com/w40/us.png"
+                alt="USA"
+                className="w-6 sm:w-7 h-auto rounded-[3px] shadow"
+              />
+              <span className="text-xs font-bold hidden sm:inline">EN</span>
+            </Link>
+          </div>
+        </div>
+      </nav>
+
+      {/* Slider Cinematográfico com Temas */}
+      <div className="relative min-h-[460px] sm:min-h-[540px] lg:min-h-[600px] flex items-center justify-center overflow-hidden">
+        {activeSlides.map((item, idx) => (
+          <div
+            key={item.id || idx}
+            className={`absolute inset-0 transition-opacity duration-1000 ${
+              idx === current ? "opacity-100 z-10" : "opacity-0 z-0 pointer-events-none"
+            }`}
+          >
+            <img
+              src={item.image}
+              alt={lang === "en" ? item.titleEn || item.titlePt : item.titlePt}
+              className="w-full h-full object-cover object-center scale-105 transition-transform duration-[6000ms]"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-teal-950/90 via-slate-900/55 to-teal-950/60" />
+          </div>
+        ))}
+
+        {/* Conteúdo Central do Slide */}
+        <div className="relative z-20 max-w-4xl mx-auto px-6 py-16 text-center flex flex-col items-center">
+          {badge && (
+            <span className="px-4 py-1.5 rounded-full bg-teal-900/60 border border-teal-400/40 text-teal-200 text-xs sm:text-sm font-semibold tracking-wider mb-6 uppercase inline-flex items-center gap-2 backdrop-blur-md shadow-lg">
+              <MapPin className="w-4 h-4 text-teal-300 shrink-0" />
+              {badge}
+            </span>
+          )}
+
+          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-white tracking-tight leading-tight mb-5 drop-shadow-xl">
+            {title}
+          </h1>
+
+          <p className="max-w-2xl text-base sm:text-xl text-teal-50/95 font-medium leading-relaxed mb-8 drop-shadow-md">
+            {subtitle}
+          </p>
+
+          <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+            <a
+              href="#experiencias"
+              className="px-7 py-3.5 rounded-full bg-teal-500 hover:bg-teal-400 text-teal-950 font-extrabold text-sm sm:text-base transition-all shadow-lg shadow-teal-500/30 hover:-translate-y-0.5"
+            >
+              {lang === "en" ? "Explore Experiences" : "Explorar Experiências"}
+            </a>
+            <Link
+              href="/rota-catalogo-experiencias"
+              className="px-7 py-3.5 rounded-full bg-white/15 hover:bg-white/25 text-white border border-white/30 backdrop-blur-md font-bold text-sm sm:text-base transition-all hover:-translate-y-0.5"
+            >
+              {lang === "en" ? "Digital Catalog" : "Catálogo Digital"}
+            </Link>
+          </div>
+        </div>
+
+        {/* Setas e Bolinhas do Slider */}
+        {activeSlides.length > 1 && (
+          <>
+            <button
+              onClick={prevSlide}
+              aria-label="Slide anterior"
+              className="hidden sm:flex absolute left-4 lg:left-8 top-1/2 -translate-y-1/2 z-30 w-11 h-11 rounded-full bg-black/40 hover:bg-teal-600 text-white items-center justify-center backdrop-blur-md border border-white/20 transition-colors cursor-pointer"
+            >
+              <ChevronLeft className="w-6 h-6" />
+            </button>
+            <button
+              onClick={nextSlide}
+              aria-label="Próximo slide"
+              className="hidden sm:flex absolute right-4 lg:right-8 top-1/2 -translate-y-1/2 z-30 w-11 h-11 rounded-full bg-black/40 hover:bg-teal-600 text-white items-center justify-center backdrop-blur-md border border-white/20 transition-colors cursor-pointer"
+            >
+              <ChevronRight className="w-6 h-6" />
+            </button>
+
+            <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2.5">
+              {activeSlides.map((_, idx) => (
+                <button
+                  key={idx}
+                  onClick={() => setCurrent(idx)}
+                  aria-label={`Ir para slide ${idx + 1}`}
+                  className={`h-2.5 rounded-full transition-all cursor-pointer ${
+                    idx === current ? "w-8 bg-teal-400" : "w-2.5 bg-white/50 hover:bg-white"
+                  }`}
+                />
+              ))}
+            </div>
+          </>
+        )}
+      </div>
+    </header>
+  );
+}
