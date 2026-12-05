@@ -94,6 +94,17 @@ const EMPTY_SLIDE = {
   subtitleEn: ""
 };
 
+const ESSENCIA_DEFAULTS = {
+  essenciaBadgePt: "NOSSA ESSÊNCIA",
+  essenciaTitleStartPt: "Descubra a",
+  essenciaTitleHighlightPt: "Verdadeira Alma",
+  essenciaTitleEndPt: "do Sul de Goiás",
+  essenciaP1Pt:
+    "A Rota Além das Águas é um convite para ir muito além das famosas piscinas termais. Conectando os destinos encantadores de Caldas Novas, Piracanjuba e Rio Quente, oferecemos uma jornada profunda pela cultura, naturezas e gastronomia da nossa região.",
+  essenciaP2Pt:
+    "Nossa rota une empreendedores apaixonados, propriedades rurais acolhedoras e belezas naturais intocadas. Cada parada transforma um simples passeio em uma verdadeira imersão local, criando o mais puro turismo de experiência para você e sua família."
+};
+
 export default function AdminPage() {
   const [user, setUser] = useState(null);
   const [authLoading, setAuthLoading] = useState(true);
@@ -108,6 +119,7 @@ export default function AdminPage() {
   const [clicks, setClicks] = useState([]);
   const [homeConfig, setHomeConfig] = useState({
     ...DEFAULT_HOME_CONFIG,
+    ...ESSENCIA_DEFAULTS,
     extraBanners: []
   });
   const [footerConfig, setFooterConfig] = useState(DEFAULT_FOOTER_CONFIG);
@@ -162,6 +174,7 @@ export default function AdminPage() {
         const data = cfgSnap.data();
         setHomeConfig((prev) => ({
           ...prev,
+          ...ESSENCIA_DEFAULTS,
           ...data,
           extraBanners: Array.isArray(data.extraBanners) ? data.extraBanners : []
         }));
@@ -221,6 +234,7 @@ export default function AdminPage() {
       }
       await setDoc(doc(db, "config", "home"), {
         ...DEFAULT_HOME_CONFIG,
+        ...ESSENCIA_DEFAULTS,
         extraBanners: []
       });
       await setDoc(doc(db, "config", "footer"), DEFAULT_FOOTER_CONFIG);
@@ -442,7 +456,33 @@ export default function AdminPage() {
     e.preventDefault();
     setBusy(true);
     try {
-      await setDoc(doc(db, "config", "home"), homeConfig);
+      const [
+        essenciaBadgeEn,
+        essenciaTitleStartEn,
+        essenciaTitleHighlightEn,
+        essenciaTitleEndEn,
+        essenciaP1En,
+        essenciaP2En
+      ] = await Promise.all([
+        translatePtToEn(homeConfig.essenciaBadgePt || "NOSSA ESSÊNCIA"),
+        translatePtToEn(homeConfig.essenciaTitleStartPt || ""),
+        translatePtToEn(homeConfig.essenciaTitleHighlightPt || ""),
+        translatePtToEn(homeConfig.essenciaTitleEndPt || ""),
+        translatePtToEn(homeConfig.essenciaP1Pt || ""),
+        translatePtToEn(homeConfig.essenciaP2Pt || "")
+      ]);
+
+      const updatedHomeConfig = {
+        ...homeConfig,
+        essenciaBadgeEn,
+        essenciaTitleStartEn,
+        essenciaTitleHighlightEn,
+        essenciaTitleEndEn,
+        essenciaP1En,
+        essenciaP2En
+      };
+
+      await setDoc(doc(db, "config", "home"), updatedHomeConfig);
       await setDoc(doc(db, "config", "footer"), footerConfig);
       for (const ag of agencies) {
         await setDoc(doc(db, "agencias", ag.id), ag);
@@ -453,7 +493,8 @@ export default function AdminPage() {
       for (const sup of supporters) {
         await setDoc(doc(db, "apoio", sup.id), sup);
       }
-      notify("Banners, vídeo, parceiros, apoio e rodapé salvos com sucesso!");
+      setHomeConfig(updatedHomeConfig);
+      notify("Todas as seções salvas e traduzidas para EN!");
     } catch (err) {
       alert("Erro ao salvar seções: " + err.message);
     } finally {
@@ -760,7 +801,7 @@ export default function AdminPage() {
               }`}
             >
               <LayoutTemplate className="w-4 h-4" />
-              Banners, Apoio & Rodapé
+              Banners, Essência & Rodapé
             </button>
           </div>
 
@@ -1222,7 +1263,7 @@ export default function AdminPage() {
           </div>
         )}
 
-        {/* ABA 5: BANNERS, VÍDEO, PARCEIROS, APOIO & RODAPÉ */}
+        {/* ABA 5: BANNERS, VÍDEO, ESSÊNCIA, PARCEIROS, APOIO & RODAPÉ */}
         {tab === "secoes" && (
           <form onSubmit={handleSaveHomeSections} className="space-y-6 max-w-4xl">
             {/* SEÇÃO 1: BANNERS ABAIXO DOS CARDS */}
@@ -1230,7 +1271,7 @@ export default function AdminPage() {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h3 className="text-base font-extrabold text-slate-900">
-                    1. Banners Abaixo dos Cards (Proporção 3:1 — 1400 x 320 px)
+                    1. Banners Abaixo dos Cards (Proporção 6:1 — 1200 x 200 px)
                   </h3>
                   <p className="text-xs text-slate-500">
                     Envie novas artes, altere os links de destino ou adicione banners extras.
@@ -1262,7 +1303,7 @@ export default function AdminPage() {
               <div className="p-4 rounded-2xl bg-slate-50 border space-y-2.5">
                 <div className="flex items-center justify-between">
                   <label className="text-xs font-extrabold text-slate-800">
-                    Banner Novas Adesões • Proporção: <span className="px-2 py-0.5 rounded bg-teal-600 text-white">3:1</span> (1400 x 320 px)
+                    Banner Novas Adesões • Proporção: <span className="px-2 py-0.5 rounded bg-teal-600 text-white">6:1</span> (1200 x 200 px)
                   </label>
                   <label className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold cursor-pointer">
                     <Upload className="w-3.5 h-3.5" />
@@ -1305,7 +1346,7 @@ export default function AdminPage() {
               <div className="p-4 rounded-2xl bg-slate-50 border space-y-2.5">
                 <div className="flex items-center justify-between">
                   <label className="text-xs font-extrabold text-slate-800">
-                    Banner Catálogo / Book de Experiências • Proporção: <span className="px-2 py-0.5 rounded bg-teal-600 text-white">3:1</span> (1400 x 320 px)
+                    Banner Catálogo / Book de Experiências • Proporção: <span className="px-2 py-0.5 rounded bg-teal-600 text-white">6:1</span> (1200 x 200 px)
                   </label>
                   <label className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold cursor-pointer">
                     <Upload className="w-3.5 h-3.5" />
@@ -1349,7 +1390,7 @@ export default function AdminPage() {
                 <div key={b.id || idx} className="p-4 rounded-2xl bg-teal-50/50 border border-teal-200/80 space-y-2.5">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-extrabold text-teal-950">
-                      Banner Extra #{idx + 1} • Proporção 3:1 (1400 x 320 px)
+                      Banner Extra #{idx + 1} • Proporção 6:1 (1200 x 200 px)
                     </span>
                     <div className="flex items-center gap-1.5">
                       <label className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold cursor-pointer">
@@ -1412,10 +1453,10 @@ export default function AdminPage() {
               ))}
             </div>
 
-            {/* SEÇÃO 2: VÍDEO, MAPA & NOSSA ESSÊNCIA */}
+            {/* SEÇÃO 2: VÍDEO & MAPA COMO CHEGAR */}
             <div className="bg-white rounded-3xl border border-slate-200 p-6 space-y-4 shadow-sm">
               <h3 className="text-base font-extrabold text-slate-900">
-                2. Vídeo Horizontal (16:9), Mapa Como Chegar (1:1) & Nossa Essência (3:2)
+                2. Vídeo Horizontal (16:9) & Mapa Como Chegar (1:1)
               </h3>
 
               <div>
@@ -1460,43 +1501,174 @@ export default function AdminPage() {
                   className="w-full px-3 py-2 rounded-xl border text-xs bg-white"
                 />
               </div>
-
-              <div className="p-4 rounded-2xl bg-slate-50 border space-y-2">
-                <div className="flex items-center justify-between">
-                  <label className="text-xs font-extrabold text-slate-800">
-                    Foto Seção Nossa Essência • Proporção: <span className="px-2 py-0.5 rounded bg-teal-600 text-white">3:2 (1200 x 800 px)</span>
-                  </label>
-                  <label className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-teal-600 text-white text-xs font-bold cursor-pointer">
-                    <Upload className="w-3.5 h-3.5" /> Enviar Foto
-                    <input
-                      type="file"
-                      accept="image/*"
-                      className="hidden"
-                      onChange={(e) =>
-                        handleUploadImage(e.target.files?.[0], (url) =>
-                          setHomeConfig({ ...homeConfig, essenciaImg: url })
-                        )
-                      }
-                    />
-                  </label>
-                </div>
-                <input
-                  type="text"
-                  value={homeConfig.essenciaImg}
-                  onChange={(e) =>
-                    setHomeConfig({ ...homeConfig, essenciaImg: e.target.value })
-                  }
-                  className="w-full px-3 py-2 rounded-xl border text-xs bg-white"
-                />
-              </div>
             </div>
 
-            {/* SEÇÃO 3: AGÊNCIAS PARCEIRAS */}
+            {/* SEÇÃO 3: NOSSA ESSÊNCIA (TEXTOS + FOTO 3:2) */}
             <div className="bg-white rounded-3xl border border-slate-200 p-6 space-y-4 shadow-sm">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h3 className="text-base font-extrabold text-slate-900">
-                    3. Agências Parceiras (Proporção 3:2 — 900 x 600 px)
+                    3. Seção Nossa Essência (Textos & Foto 3:2 — 1200 x 800 px)
+                  </h3>
+                  <p className="text-xs text-slate-500 flex items-center gap-1 mt-0.5">
+                    <Sparkles className="w-3.5 h-3.5 text-teal-600" />
+                    Edite a etiqueta, o título, os 2 parágrafos e a foto (tradução EN automática ao salvar).
+                  </p>
+                </div>
+              </div>
+
+              {/* Foto 3:2 com Preview */}
+              <div className="p-4 rounded-2xl bg-teal-50/60 border border-teal-200/80 flex flex-col sm:flex-row items-center gap-4">
+                <div className="w-36 aspect-[3/2] rounded-xl bg-white border border-slate-200 overflow-hidden shrink-0">
+                  {homeConfig.essenciaImg ? (
+                    <img
+                      src={homeConfig.essenciaImg}
+                      alt="Preview Nossa Essência"
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center text-[10px] font-bold text-slate-400">
+                      Sem Foto
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex-1 w-full space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <label className="text-xs font-extrabold text-teal-950">
+                      Foto da Seção • Proporção: <span className="px-2 py-0.5 rounded bg-teal-600 text-white">3:2 (1200 x 800 px)</span>
+                    </label>
+                    <label className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold cursor-pointer">
+                      <Upload className="w-3.5 h-3.5" />
+                      {uploading ? "..." : "Enviar Foto"}
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={(e) =>
+                          handleUploadImage(e.target.files?.[0], (url) =>
+                            setHomeConfig({ ...homeConfig, essenciaImg: url })
+                          )
+                        }
+                      />
+                    </label>
+                  </div>
+                  <input
+                    type="text"
+                    value={homeConfig.essenciaImg}
+                    onChange={(e) =>
+                      setHomeConfig({ ...homeConfig, essenciaImg: e.target.value })
+                    }
+                    placeholder="URL da foto ou envie pelo botão acima"
+                    className="w-full px-3 py-2 rounded-xl border text-xs bg-white"
+                  />
+                </div>
+              </div>
+
+              {/* Etiqueta + Título em 3 partes */}
+              <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    Etiqueta Superior
+                  </label>
+                  <input
+                    type="text"
+                    value={homeConfig.essenciaBadgePt || ""}
+                    onChange={(e) =>
+                      setHomeConfig({ ...homeConfig, essenciaBadgePt: e.target.value })
+                    }
+                    placeholder="NOSSA ESSÊNCIA"
+                    className="w-full px-3 py-2 rounded-xl border text-xs font-semibold"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    Título (Início)
+                  </label>
+                  <input
+                    type="text"
+                    value={homeConfig.essenciaTitleStartPt || ""}
+                    onChange={(e) =>
+                      setHomeConfig({ ...homeConfig, essenciaTitleStartPt: e.target.value })
+                    }
+                    placeholder="Descubra a"
+                    className="w-full px-3 py-2 rounded-xl border text-xs"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-teal-700 mb-1">
+                    Título (Destaque Verde)
+                  </label>
+                  <input
+                    type="text"
+                    value={homeConfig.essenciaTitleHighlightPt || ""}
+                    onChange={(e) =>
+                      setHomeConfig({
+                        ...homeConfig,
+                        essenciaTitleHighlightPt: e.target.value
+                      })
+                    }
+                    placeholder="Verdadeira Alma"
+                    className="w-full px-3 py-2 rounded-xl border border-teal-300 bg-teal-50/40 text-xs font-bold text-teal-900"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    Título (Final)
+                  </label>
+                  <input
+                    type="text"
+                    value={homeConfig.essenciaTitleEndPt || ""}
+                    onChange={(e) =>
+                      setHomeConfig({ ...homeConfig, essenciaTitleEndPt: e.target.value })
+                    }
+                    placeholder="do Sul de Goiás"
+                    className="w-full px-3 py-2 rounded-xl border text-xs"
+                  />
+                </div>
+              </div>
+
+              {/* 2 Parágrafos */}
+              <div className="space-y-3">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    Parágrafo 1
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={homeConfig.essenciaP1Pt || ""}
+                    onChange={(e) =>
+                      setHomeConfig({ ...homeConfig, essenciaP1Pt: e.target.value })
+                    }
+                    className="w-full px-3 py-2 rounded-xl border text-xs leading-relaxed"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    Parágrafo 2 (opcional)
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={homeConfig.essenciaP2Pt || ""}
+                    onChange={(e) =>
+                      setHomeConfig({ ...homeConfig, essenciaP2Pt: e.target.value })
+                    }
+                    className="w-full px-3 py-2 rounded-xl border text-xs leading-relaxed"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* SEÇÃO 4: AGÊNCIAS PARCEIRAS */}
+            <div className="bg-white rounded-3xl border border-slate-200 p-6 space-y-4 shadow-sm">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-base font-extrabold text-slate-900">
+                    4. Agências Parceiras (Proporção 3:2 — 900 x 600 px)
                   </h3>
                   <p className="text-xs text-slate-500">
                     Envie as logos das agências parceiras, configure WhatsApp/Instagram ou adicione novas.
@@ -1621,12 +1793,12 @@ export default function AdminPage() {
               </div>
             </div>
 
-            {/* SEÇÃO 4: PATROCÍNIO OFICIAL / ANUNCIE AQUI */}
+            {/* SEÇÃO 5: PATROCÍNIO OFICIAL / ANUNCIE AQUI */}
             <div className="bg-white rounded-3xl border border-slate-200 p-6 space-y-4 shadow-sm">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h3 className="text-base font-extrabold text-slate-900">
-                    4. Patrocínio Oficial / Anuncie Aqui (Proporção 16:9 — 960 x 540 px)
+                    5. Patrocínio Oficial / Anuncie Aqui (Proporção 16:9 — 960 x 540 px)
                   </h3>
                   <p className="text-xs text-slate-500">
                     Envie os banners dos patrocinadores oficiais ou adicione novos espaços.
@@ -1739,12 +1911,12 @@ export default function AdminPage() {
               </div>
             </div>
 
-            {/* SEÇÃO 5: APOIO INSTITUCIONAL (1:1 — 500 x 500 px) */}
+            {/* SEÇÃO 6: APOIO INSTITUCIONAL (1:1 — 500 x 500 px) */}
             <div className="bg-white rounded-3xl border border-slate-200 p-6 space-y-4 shadow-sm">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h3 className="text-base font-extrabold text-slate-900">
-                    5. Apoio Institucional (Proporção 1:1 — 500 x 500 px)
+                    6. Apoio Institucional (Proporção 1:1 — 500 x 500 px)
                   </h3>
                   <p className="text-xs text-slate-500">
                     Envie as logos do SEBRAE, Prefeituras e instituições apoiadoras.
@@ -1841,10 +2013,10 @@ export default function AdminPage() {
               </div>
             </div>
 
-            {/* SEÇÃO 6: RODAPÉ */}
+            {/* SEÇÃO 7: RODAPÉ */}
             <div className="bg-white rounded-3xl border border-slate-200 p-6 space-y-4 shadow-sm">
               <h3 className="text-base font-extrabold text-slate-900">
-                6. Rodapé 100% Editável (Português & Inglês)
+                7. Rodapé 100% Editável (Português & Inglês)
               </h3>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
