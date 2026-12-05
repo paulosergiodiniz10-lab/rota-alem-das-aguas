@@ -195,6 +195,35 @@ export default function HomeClient({ lang = "pt" }) {
     ? homeConfig.extraBanners.filter((b) => b && b.image)
     : [];
 
+  // Textos dinâmicos da Seção Nossa Essência (com fallback padrão)
+  const essenciaBadge = isEn
+    ? homeConfig.essenciaBadgeEn || "OUR ESSENCE"
+    : homeConfig.essenciaBadgePt || "NOSSA ESSÊNCIA";
+
+  const essenciaTitleStart = isEn
+    ? homeConfig.essenciaTitleStartEn || "Discover the"
+    : homeConfig.essenciaTitleStartPt || "Descubra a";
+
+  const essenciaTitleHighlight = isEn
+    ? homeConfig.essenciaTitleHighlightEn || "True Soul"
+    : homeConfig.essenciaTitleHighlightPt || "Verdadeira Alma";
+
+  const essenciaTitleEnd = isEn
+    ? homeConfig.essenciaTitleEndEn || "of Southern Goiás"
+    : homeConfig.essenciaTitleEndPt || "do Sul de Goiás";
+
+  const essenciaP1 = isEn
+    ? homeConfig.essenciaP1En ||
+      "Rota Além das Águas is an invitation to go far beyond the famous thermal pools. Connecting the charming destinations of Caldas Novas, Piracanjuba, and Rio Quente, we offer a deep journey through the culture, nature, and gastronomy of our region."
+    : homeConfig.essenciaP1Pt ||
+      "A Rota Além das Águas é um convite para ir muito além das famosas piscinas termais. Conectando os destinos encantadores de Caldas Novas, Piracanjuba e Rio Quente, oferecemos uma jornada profunda pela cultura, naturezas e gastronomia da nossa região.";
+
+  const essenciaP2 = isEn
+    ? homeConfig.essenciaP2En ||
+      "Our route unites passionate entrepreneurs, welcoming rural properties, and untouched natural beauty. Each stop turns a simple tour into true local immersion for you and your family."
+    : homeConfig.essenciaP2Pt ||
+      "Nossa rota une empreendedores apaixonados, propriedades rurais acolhedoras e belezas naturais intocadas. Cada parada transforma um simples passeio em uma verdadeira imersão local, criando o mais puro turismo de experiência para você e sua família.";
+
   return (
     <div className="min-h-screen flex flex-col bg-slate-50/70">
       <HeroHeader slides={slides} lang={lang} />
@@ -664,45 +693,37 @@ export default function HomeClient({ lang = "pt" }) {
           </div>
         </section>
 
-        {/* 7. SEÇÃO NOSSA ESSÊNCIA */}
+        {/* 7. SEÇÃO NOSSA ESSÊNCIA (100% EDITÁVEL PELO PAINEL) */}
         <section id="nossa-essencia" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             <div className="lg:col-span-6 space-y-4">
               <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-teal-50 border border-teal-200/80 text-teal-700 text-[11px] font-extrabold uppercase tracking-wider">
                 <Sparkles className="w-3.5 h-3.5" />
-                {isEn ? "OUR ESSENCE" : "NOSSA ESSÊNCIA"}
+                {essenciaBadge}
               </span>
 
               <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-900 leading-tight">
-                {isEn ? (
-                  <>
-                    Discover the <span className="text-teal-600">True Soul</span> of Southern Goiás
-                  </>
-                ) : (
-                  <>
-                    Descubra a <span className="text-teal-600">Verdadeira Alma</span> do Sul de Goiás
-                  </>
-                )}
+                {essenciaTitleStart}{" "}
+                <span className="text-teal-600">{essenciaTitleHighlight}</span>{" "}
+                {essenciaTitleEnd}
               </h2>
 
-              <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-                {isEn
-                  ? "Rota Além das Águas is an invitation to go far beyond the famous thermal pools. Connecting the charming destinations of Caldas Novas, Piracanjuba, and Rio Quente, we offer a deep journey through the culture, nature, and gastronomy of our region."
-                  : "A Rota Além das Águas é um convite para ir muito além das famosas piscinas termais. Conectando os destinos encantadores de Caldas Novas, Piracanjuba e Rio Quente, oferecemos uma jornada profunda pela cultura, naturezas e gastronomia da nossa região."}
+              <p className="text-sm sm:text-base text-slate-600 leading-relaxed whitespace-pre-line">
+                {essenciaP1}
               </p>
 
-              <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-                {isEn
-                  ? "Our route unites passionate entrepreneurs, welcoming rural properties, and untouched natural beauty. Each stop turns a simple tour into true local immersion for you and your family."
-                  : "Nossa rota une empreendedores apaixonados, propriedades rurais acolhedoras e belezas naturais intocadas. Cada parada transforma um simples passeio em uma verdadeira imersão local, criando o mais puro turismo de experiência para você e sua família."}
-              </p>
+              {essenciaP2 && (
+                <p className="text-sm sm:text-base text-slate-600 leading-relaxed whitespace-pre-line">
+                  {essenciaP2}
+                </p>
+              )}
             </div>
 
             <div className="lg:col-span-6">
               <div className="aspect-[3/2] rounded-3xl overflow-hidden shadow-lg border border-slate-200/80">
                 <img
                   src={optimizeCloudinaryUrl(homeConfig.essenciaImg, 900)}
-                  alt="Nossa Essência - Rota Além das Águas"
+                  alt={essenciaBadge}
                   loading="lazy"
                   className="w-full h-full object-cover"
                 />
