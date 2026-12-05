@@ -120,6 +120,12 @@ export default function HomeClient({ lang = "pt" }) {
     { city: "São Paulo", dist: "831 km", road: "BR 050" }
   ];
 
+  const bookHref =
+    homeConfig.bannerCatalogoLink &&
+    homeConfig.bannerCatalogoLink !== "/rota-catalogo-experiencias"
+      ? homeConfig.bannerCatalogoLink
+      : "/book-experiencias";
+
   return (
     <div className="min-h-screen flex flex-col bg-slate-50/70">
       <HeroHeader slides={slides} lang={lang} />
@@ -344,9 +350,10 @@ export default function HomeClient({ lang = "pt" }) {
             </div>
           )}
 
+          {/* Banner Catálogo de Experiências -> Abre o Book Ilustrado */}
           {homeConfig.bannerCatalogoImg ? (
             <Link
-              href={homeConfig.bannerCatalogoLink || "/rota-catalogo-experiencias"}
+              href={bookHref}
               className="block rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-shadow"
             >
               <img
@@ -378,7 +385,7 @@ export default function HomeClient({ lang = "pt" }) {
               </div>
 
               <Link
-                href={homeConfig.bannerCatalogoLink || "/rota-catalogo-experiencias"}
+                href={bookHref}
                 className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-white hover:bg-sky-50 text-blue-800 text-xs font-extrabold uppercase tracking-wider shadow transition-all"
               >
                 {isEn ? "Explore" : "Conhecer"}
@@ -508,7 +515,7 @@ export default function HomeClient({ lang = "pt" }) {
           </div>
         </section>
 
-        {/* 6. BANNER SUAVE ABAIXO DO COMO CHEGAR (VOOS DIÁRIOS) */}
+        {/* 6. BANNER SUAVE ABAIXO DO COMO CHEGAR */}
         <section className="relative bg-teal-900 text-white py-12 sm:py-14 overflow-hidden">
           {homeConfig.bannerVoosImg && (
             <img
