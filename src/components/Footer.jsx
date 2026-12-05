@@ -1,8 +1,33 @@
+"use client";
+
+import { useState, useEffect } from "react";
 import Link from "next/link";
+import { doc, getDoc } from "firebase/firestore";
+import { db } from "@/lib/firebase";
+import { DEFAULT_FOOTER_CONFIG } from "@/lib/defaultData";
 import { Instagram, MapPin, Compass } from "lucide-react";
 
-export default function Footer({ lang = "pt" }) {
+export default function Footer({ lang = "pt", customConfig = null }) {
   const isEn = lang === "en";
+  const [cfg, setCfg] = useState(customConfig || DEFAULT_FOOTER_CONFIG);
+
+  useEffect(() => {
+    if (customConfig) {
+      setCfg((prev) => ({ ...prev, ...customConfig }));
+      return;
+    }
+    async function loadFooter() {
+      try {
+        const snap = await getDoc(doc(db, "config", "footer"));
+        if (snap.exists()) {
+          setCfg((prev) => ({ ...prev, ...snap.data() }));
+        }
+      } catch {
+        // Mantém fallback padrão
+      }
+    }
+    loadFooter();
+  }, [customConfig]);
 
   return (
     <footer className="bg-teal-950 text-teal-100 border-t border-teal-900">
@@ -16,13 +41,11 @@ export default function Footer({ lang = "pt" }) {
               className="h-20 w-auto object-contain"
             />
             <p className="text-sm text-teal-200/85 leading-relaxed max-w-sm">
-              {isEn
-                ? "Connecting authentic experiences in gastronomy, culture, wellness, and nature across Caldas Novas, Rio Quente, and Piracanjuba in Goiás."
-                : "Conectando experiências autênticas de gastronomia, cultura, bem-estar e natureza em Caldas Novas, Rio Quente e Piracanjuba, Goiás."}
+              {isEn ? cfg.descEn || cfg.descPt : cfg.descPt}
             </p>
             <div className="flex items-center gap-2 text-xs text-teal-300 font-medium">
               <MapPin className="w-4 h-4 shrink-0" />
-              <span>Caldas Novas • Rio Quente • Piracanjuba — GO</span>
+              <span>{cfg.citiesText}</span>
             </div>
           </div>
 
@@ -62,42 +85,46 @@ export default function Footer({ lang = "pt" }) {
             </ul>
           </div>
 
-          {/* Coluna 3: Oficial & Redes */}
+          {/* Coluna 3: Oficial & Instagram Colorido */}
           <div className="space-y-4">
             <h3 className="text-white font-bold uppercase tracking-wider text-xs">
-              {isEn ? "Official Channel" : "Canal Oficial"}
+              {isEn ? cfg.socialTitleEn || cfg.socialTitlePt : cfg.socialTitlePt}
             </h3>
             <p className="text-sm text-teal-200/85">
-              {isEn
-                ? "Follow our updates, itineraries, and regional events on Instagram."
-                : "Acompanhe novidades, roteiros e eventos da região pelo nosso Instagram oficial."}
+              {isEn ? cfg.socialDescEn || cfg.socialDescPt : cfg.socialDescPt}
             </p>
-            <a
-              href="https://www.instagram.com/rotaalemdasaguas/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-teal-800/80 hover:bg-teal-700 text-white text-sm font-semibold border border-teal-600/40 transition-all"
-            >
-              <Instagram className="w-4 h-4 text-teal-300" />
-              @rotaalemdasaguas
-            </a>
+            {cfg.instagramUrl && (
+              <a
+                href={cfg.instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-teal-900/90 hover:bg-teal-800 text-white text-sm font-semibold border border-teal-700/50 transition-all shadow-sm"
+              >
+                <span className="w-6 h-6 rounded-full bg-gradient-to-tr from-amber-500 via-pink-600 to-purple-600 flex items-center justify-center text-white shrink-0 shadow-sm">
+                  <Instagram className="w-3.5 h-3.5" />
+                </span>
+                <span>{cfg.instagramHandle}</span>
+              </a>
+            )}
           </div>
         </div>
 
         {/* Barra Inferior */}
         <div className="mt-12 pt-6 border-t border-teal-900/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-teal-300/80">
           <p>
-            © {new Date().getFullYear()} Rota Além das Águas.{" "}
-            {isEn ? "All rights reserved." : "Todos os direitos reservados."}
+            © {new Date().getFullYear()}{" "}
+            {isEn ? cfg.copyrightEn || cfg.copyrightPt : cfg.copyrightPt}
           </p>
-          <a
-            href="https://ldsite.com.br"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-white transition-colors font-medium"
-          >
-            Desenvolvido por <strong className="text-teal-300">LDSITE</strong>
-          </a>
+          {cfg.devName && (
+            <a
+              href={cfg.devUrl || "https://ldsite.com.br"}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-white transition-colors font-medium"
+            >
+              Desenvolvido por <strong className="text-teal-300">{cfg.devName}</strong>
+            </a>
+          )}
         </div>
       </div>
     </footer>
