@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import {
   signInWithEmailAndPassword,
@@ -48,7 +48,16 @@ import {
   ExternalLink,
   CheckCircle2,
   Loader2,
-  Sparkles
+  Sparkles,
+  Download,
+  MessageCircle,
+  Info,
+  MousePointerClick,
+  Play,
+  MapPin,
+  Instagram,
+  Globe,
+  TrendingUp
 } from "lucide-react";
 
 const EMPTY_PARTNER = {
@@ -89,6 +98,37 @@ const EMPTY_SLIDE = {
   subtitleEn: ""
 };
 
+function classifyAction(acaoRaw = "") {
+  const a = acaoRaw.toLowerCase();
+  if (a.includes("saiba mais") || a.includes("detalhes") || a.includes("abrir")) {
+    return "saibaMais";
+  }
+  if (a.includes("whatsapp") || a.includes("zap")) {
+    return "zap";
+  }
+  if (a.includes("video") || a.includes("vídeo")) {
+    return "video";
+  }
+  if (a.includes("chegar") || a.includes("mapa") || a.includes("maps")) {
+    return "mapa";
+  }
+  if (a.includes("instagram")) {
+    return "instagram";
+  }
+  if (a.includes("site")) {
+    return "site";
+  }
+  return "outros";
+}
+
+function parseBrDate(dateStr = "") {
+  const parts = dateStr.split("/");
+  if (parts.length !== 3) return null;
+  const [dd, mm, yyyy] = parts.map(Number);
+  if (!dd || !mm || !yyyy) return null;
+  return new Date(yyyy, mm - 1, dd);
+}
+
 export default function AdminPage() {
   const [user, setUser] = useState(null);
   const [authLoading, setAuthLoading] = useState(true);
@@ -97,7 +137,7 @@ export default function AdminPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [loginError, setLoginError] = useState("");
 
-  const [tab, setTab] = useState("experiencias");
+  const [tab, setTab] = useState("dashboard");
   const [partners, setPartners] = useState([]);
   const [slides, setSlides] = useState([]);
   const [clicks, setClicks] = useState([]);
@@ -105,6 +145,10 @@ export default function AdminPage() {
   const [footerConfig, setFooterConfig] = useState(DEFAULT_FOOTER_CONFIG);
   const [agencies, setAgencies] = useState(DEFAULT_AGENCIES);
   const [sponsors, setSponsors] = useState(DEFAULT_SPONSORS);
+
+  // Filtros do Dashboard
+  const [periodFilter, setPeriodFilter] = useState("ALL");
+  const [companyFilter, setCompanyFilter] = useState("ALL");
 
   const [editingPartner, setEditingPartner] = useState(null);
   const [editingSlide, setEditingSlide] = useState(null);
@@ -140,7 +184,7 @@ export default function AdminPage() {
       );
       setSlides(sSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
 
-      const cSnap = await getDocs(query(collection(db, "cliques"), limit(100)));
+      const cSnap = await getDocs(query(collection(db, "cliques"), limit(5000)));
       setClicks(cSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
 
       const cfgSnap = await getDoc(doc(db, "config", "home"));
@@ -165,6 +209,174 @@ export default function AdminPage() {
     } catch (err) {
       console.error(err);
     }
+  }
+
+  // Filtragem e agregação do Dashboard
+  const filteredClicks = useMemo(() => {
+    const now = new Date();
+    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+    return clicks.filter((c) => {
+      if (companyFilter !== "ALL" && c.empresa !== companyFilter) return false;
+      if (periodFilter === "ALL") return true;
+
+      const d = parseBrDate(c.data);
+      if (!d) return true;
+
+      if (periodFilter === "TODAY") {
+        return d.getTime() === todayStart.getTime();
+      }
+      if (periodFilter === "7D") {
+        const diffDays = (todayStart - d) / (1000 * 60 * 60 * 24);
+        return diffDays >= 0 && diffDays <= 7;
+      }
+      if (periodFilter === "30D") {
+        const diffDays = (todayStart - d) / (1000 * 60 * 60 * 24);
+        return diffDays >= 0 && diffDays <= 30;
+      }
+      return true;
+    });
+  }, [clicks, periodFilter, companyFilter]);
+
+  const dashboardStats = useMemo(() => {
+    const totals = {
+      total: 0,
+      saibaMais: 0,
+      zap: 0,
+      video: 0,
+      mapa: 0,
+      instagram: 0,
+      site: 0,
+      iconesTotal: 0
+    };
+
+    const byCompanyMap = new Map();
+
+    // Inicializa com todas as empresas cadastradas para aparecerem mesmo com 0 cliques
+    partners.forEach((p) => {
+      if (companyFilter === "ALL" || companyFilter === p.namePt) {
+        byCompanyMap.set(p.namePt, {
+          empresa: p.namePt,
+          categoria: p.categoryPt || "-",
+          cidade: p.city || "-",
+          saibaMais: 0,
+          zap: 0,
+          video: 0,
+          mapa: 0,
+          instagram: 0,
+          site: 0,
+          iconesTotal: 0,
+          total: 0
+        });
+      }
+    });
+
+    filteredClicks.forEach((c) => {
+      const emp = c.empresa || "Outros";
+      const type = classifyAction(c.acao);
+
+      totals.total += 1;
+      if (type === "saibaMais") totals.saibaMais += 1;
+      else if (type === "zap") totals.zap += 1;
+      else {
+        totals.iconesTotal += 1;
+        if (totals[type] !== undefined) totals[type] += 1;
+      }
+
+      if (!byCompanyMap.has(emp)) {
+        byCompanyMap.set(emp, {
+          empresa: emp,
+          categoria: "-",
+          cidade: "-",
+          saibaMais: 0,
+          zap: 0,
+          video: 0,
+          mapa: 0,
+          instagram: 0,
+          site: 0,
+          iconesTotal: 0,
+          total: 0
+        });
+      }
+
+      const row = byCompanyMap.get(emp);
+      row.total += 1;
+      if (type === "saibaMais") row.saibaMais += 1;
+      else if (type === "zap") row.zap += 1;
+      else {
+        row.iconesTotal += 1;
+        if (row[type] !== undefined) row[type] += 1;
+      }
+    });
+
+    const ranking = Array.from(byCompanyMap.values()).sort(
+      (a, b) => b.total - a.total
+    );
+
+    const maxClicks = ranking.length > 0 ? Math.max(ranking[0].total, 1) : 1;
+
+    return { totals, ranking, maxClicks };
+  }, [filteredClicks, partners, companyFilter]);
+
+  function handleExportExcel() {
+    const headers = [
+      "Empresa Parceira",
+      "Categoria",
+      "Cidade",
+      "Saiba Mais",
+      "WhatsApp (Zap)",
+      "Icone Video",
+      "Icone Mapa",
+      "Icone Instagram",
+      "Site Oficial",
+      "Total Icones",
+      "Total Geral de Acessos"
+    ];
+
+    const rows = dashboardStats.ranking.map((r) => [
+      `"${(r.empresa || "").replace(/"/g, '""')}"`,
+      `"${(r.categoria || "").replace(/"/g, '""')}"`,
+      `"${(r.cidade || "").replace(/"/g, '""')}"`,
+      r.saibaMais,
+      r.zap,
+      r.video,
+      r.mapa,
+      r.instagram,
+      r.site,
+      r.iconesTotal,
+      r.total
+    ]);
+
+    // Linha de Total Geral no final da planilha
+    rows.push([
+      '"TOTAL GERAL"',
+      '""',
+      '""',
+      dashboardStats.totals.saibaMais,
+      dashboardStats.totals.zap,
+      dashboardStats.totals.video,
+      dashboardStats.totals.mapa,
+      dashboardStats.totals.instagram,
+      dashboardStats.totals.site,
+      dashboardStats.totals.iconesTotal,
+      dashboardStats.totals.total
+    ]);
+
+    const csvContent =
+      "\uFEFF" +
+      [headers.join(";"), ...rows.map((e) => e.join(";"))].join("\n");
+
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    const today = new Date().toISOString().slice(0, 10);
+    link.href = url;
+    link.setAttribute("download", `relatorio-acessos-rota-${today}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    notify("Planilha Excel exportada com sucesso!");
   }
 
   async function handleLogin(e) {
@@ -453,6 +665,18 @@ export default function AdminPage() {
         <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
           <div className="flex items-center gap-2 overflow-x-auto">
             <button
+              onClick={() => setTab("dashboard")}
+              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold cursor-pointer ${
+                tab === "dashboard"
+                  ? "bg-teal-600 text-white shadow"
+                  : "bg-white text-slate-700"
+              }`}
+            >
+              <BarChart3 className="w-4 h-4" />
+              Dashboard & Relatórios ({clicks.length})
+            </button>
+
+            <button
               onClick={() => setTab("experiencias")}
               className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold cursor-pointer ${
                 tab === "experiencias"
@@ -487,18 +711,6 @@ export default function AdminPage() {
               <LayoutTemplate className="w-4 h-4" />
               Banners, Vídeo, Parceiros & Rodapé
             </button>
-
-            <button
-              onClick={() => setTab("cliques")}
-              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold cursor-pointer ${
-                tab === "cliques"
-                  ? "bg-teal-600 text-white shadow"
-                  : "bg-white text-slate-700"
-              }`}
-            >
-              <BarChart3 className="w-4 h-4" />
-              Cliques ({clicks.length})
-            </button>
           </div>
 
           <button
@@ -511,7 +723,303 @@ export default function AdminPage() {
           </button>
         </div>
 
-        {/* ABA 1: EXPERIÊNCIAS */}
+        {/* ABA 1: DASHBOARD EXECUTIVO & EXPORTAÇÃO EXCEL */}
+        {tab === "dashboard" && (
+          <div className="space-y-6">
+            {/* Cabeçalho Executivo com Filtros e Botão Excel */}
+            <div className="bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-sm flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
+              <div>
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-teal-600">
+                  <TrendingUp className="w-3.5 h-3.5" />
+                  Indicadores de Desempenho
+                </span>
+                <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900">
+                  Dashboard de Acessos por Empresa e Botão
+                </h2>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2.5">
+                {/* Filtro Período */}
+                <div className="flex items-center bg-slate-100 p-1 rounded-xl">
+                  {[
+                    { id: "ALL", label: "Todo Período" },
+                    { id: "TODAY", label: "Hoje" },
+                    { id: "7D", label: "7 Dias" },
+                    { id: "30D", label: "30 Dias" }
+                  ].map((p) => (
+                    <button
+                      key={p.id}
+                      onClick={() => setPeriodFilter(p.id)}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-all ${
+                        periodFilter === p.id
+                          ? "bg-white text-teal-800 shadow-sm"
+                          : "text-slate-600 hover:text-slate-900"
+                      }`}
+                    >
+                      {p.label}
+                    </button>
+                  ))}
+                </div>
+
+                {/* Filtro Empresa */}
+                <select
+                  value={companyFilter}
+                  onChange={(e) => setCompanyFilter(e.target.value)}
+                  className="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                >
+                  <option value="ALL">Todas as Empresas</option>
+                  {partners.map((p) => (
+                    <option key={p.id} value={p.namePt}>
+                      {p.namePt}
+                    </option>
+                  ))}
+                </select>
+
+                {/* Botão Exportar Excel */}
+                <button
+                  type="button"
+                  onClick={handleExportExcel}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shadow-sm cursor-pointer transition-colors"
+                >
+                  <Download className="w-4 h-4" />
+                  Baixar Excel (.csv)
+                </button>
+              </div>
+            </div>
+
+            {/* 4 Cards de KPIs Principais */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="bg-gradient-to-br from-teal-900 to-teal-950 text-white rounded-3xl p-5 shadow-sm">
+                <div className="flex items-center justify-between mb-3">
+                  <span className="text-xs font-bold uppercase tracking-wider text-teal-200">
+                    Total de Acessos
+                  </span>
+                  <div className="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center">
+                    <MousePointerClick className="w-5 h-5 text-teal-300" />
+                  </div>
+                </div>
+                <p className="text-3xl font-black">{dashboardStats.totals.total}</p>
+                <p className="text-[11px] text-teal-200/80 mt-1">
+                  Soma de todos os botões e ícones
+                </p>
+              </div>
+
+              <div className="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-sm">
+                <div className="flex items-center justify-between mb-3">
+                  <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                    Saiba Mais (Página)
+                  </span>
+                  <div className="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
+                    <Info className="w-5 h-5" />
+                  </div>
+                </div>
+                <p className="text-3xl font-black text-slate-900">
+                  {dashboardStats.totals.saibaMais}
+                </p>
+                <p className="text-[11px] text-slate-400 mt-1">
+                  Visitas na página interna do parceiro
+                </p>
+              </div>
+
+              <div className="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-sm">
+                <div className="flex items-center justify-between mb-3">
+                  <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                    Cliques no Zap
+                  </span>
+                  <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                    <MessageCircle className="w-5 h-5" />
+                  </div>
+                </div>
+                <p className="text-3xl font-black text-emerald-600">
+                  {dashboardStats.totals.zap}
+                </p>
+                <p className="text-[11px] text-slate-400 mt-1">
+                  Conversões diretas para atendimento
+                </p>
+              </div>
+
+              <div className="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-sm">
+                <div className="flex items-center justify-between mb-3">
+                  <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                    Ícones (Vídeo/Mapa/Insta)
+                  </span>
+                  <div className="w-9 h-9 rounded-xl bg-pink-50 text-pink-600 flex items-center justify-center">
+                    <Instagram className="w-5 h-5" />
+                  </div>
+                </div>
+                <p className="text-3xl font-black text-slate-900">
+                  {dashboardStats.totals.iconesTotal}
+                </p>
+                <p className="text-[11px] text-slate-400 mt-1">
+                  Vídeo: {dashboardStats.totals.video} • Mapa: {dashboardStats.totals.mapa} • Insta: {dashboardStats.totals.instagram}
+                </p>
+              </div>
+            </div>
+
+            {/* Gráfico Visual de Barras Horizontais (Ranking para Reunião) */}
+            <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm">
+              <div className="flex items-center justify-between mb-5">
+                <div>
+                  <h3 className="text-base font-extrabold text-slate-900">
+                    Ranking de Engajamento por Empresa
+                  </h3>
+                  <p className="text-xs text-slate-500">
+                    Distribuição visual entre Saiba Mais, WhatsApp e Ícones
+                  </p>
+                </div>
+                <div className="hidden sm:flex items-center gap-4 text-[11px] font-bold">
+                  <span className="flex items-center gap-1.5 text-sky-700">
+                    <span className="w-2.5 h-2.5 rounded-full bg-sky-500" /> Saiba Mais
+                  </span>
+                  <span className="flex items-center gap-1.5 text-emerald-700">
+                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" /> Zap
+                  </span>
+                  <span className="flex items-center gap-1.5 text-amber-700">
+                    <span className="w-2.5 h-2.5 rounded-full bg-amber-400" /> Ícones
+                  </span>
+                </div>
+              </div>
+
+              <div className="space-y-3.5">
+                {dashboardStats.ranking.map((row, index) => {
+                  const pctSaiba = (row.saibaMais / dashboardStats.maxClicks) * 100;
+                  const pctZap = (row.zap / dashboardStats.maxClicks) * 100;
+                  const pctIcones = (row.iconesTotal / dashboardStats.maxClicks) * 100;
+
+                  return (
+                    <div key={row.empresa} className="space-y-1">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="font-bold text-slate-800">
+                          <span className="text-teal-600 mr-1.5">#{index + 1}</span>
+                          {row.empresa}
+                        </span>
+                        <span className="font-extrabold text-slate-900">
+                          {row.total} {row.total === 1 ? "acesso" : "acessos"}
+                        </span>
+                      </div>
+                      <div className="w-full h-3 rounded-full bg-slate-100 overflow-hidden flex">
+                        <div
+                          style={{ width: `${pctSaiba}%` }}
+                          className="bg-sky-500 h-full transition-all duration-500"
+                          title={`Saiba Mais: ${row.saibaMais}`}
+                        />
+                        <div
+                          style={{ width: `${pctZap}%` }}
+                          className="bg-emerald-500 h-full transition-all duration-500"
+                          title={`Zap: ${row.zap}`}
+                        />
+                        <div
+                          style={{ width: `${pctIcones}%` }}
+                          className="bg-amber-400 h-full transition-all duration-500"
+                          title={`Ícones: ${row.iconesTotal}`}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Tabela Detalhada por Empresa e Tipo de Botão/Ícone */}
+            <div className="bg-white rounded-3xl border border-slate-200/80 overflow-hidden shadow-sm">
+              <div className="p-5 border-b border-slate-100 flex items-center justify-between">
+                <h3 className="font-extrabold text-slate-900 text-sm sm:text-base">
+                  Detalhamento Completo por Empresa
+                </h3>
+                <button
+                  type="button"
+                  onClick={handleExportExcel}
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 hover:text-emerald-800 cursor-pointer"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  Exportar Tabela
+                </button>
+              </div>
+
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-slate-50 text-slate-600 uppercase border-b border-slate-200/70">
+                    <tr>
+                      <th className="p-3.5">Empresa Parceira</th>
+                      <th className="p-3.5 text-center text-sky-700">Saiba Mais</th>
+                      <th className="p-3.5 text-center text-emerald-700">Zap</th>
+                      <th className="p-3.5 text-center text-rose-600">
+                        <span className="inline-flex items-center gap-1">
+                          <Play className="w-3 h-3" /> Vídeo
+                        </span>
+                      </th>
+                      <th className="p-3.5 text-center text-sky-600">
+                        <span className="inline-flex items-center gap-1">
+                          <MapPin className="w-3 h-3" /> Mapa
+                        </span>
+                      </th>
+                      <th className="p-3.5 text-center text-pink-600">
+                        <span className="inline-flex items-center gap-1">
+                          <Instagram className="w-3 h-3" /> Insta
+                        </span>
+                      </th>
+                      <th className="p-3.5 text-center text-slate-600">
+                        <span className="inline-flex items-center gap-1">
+                          <Globe className="w-3 h-3" /> Site
+                        </span>
+                      </th>
+                      <th className="p-3.5 text-center font-black text-slate-900 bg-slate-100/70">
+                        Total
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {dashboardStats.ranking.map((row) => (
+                      <tr key={row.empresa} className="hover:bg-slate-50/80">
+                        <td className="p-3.5">
+                          <p className="font-bold text-slate-900">{row.empresa}</p>
+                          <p className="text-[11px] text-slate-400">{row.categoria}</p>
+                        </td>
+                        <td className="p-3.5 text-center font-bold text-sky-700">
+                          {row.saibaMais}
+                        </td>
+                        <td className="p-3.5 text-center font-bold text-emerald-700">
+                          {row.zap}
+                        </td>
+                        <td className="p-3.5 text-center font-semibold text-slate-700">
+                          {row.video}
+                        </td>
+                        <td className="p-3.5 text-center font-semibold text-slate-700">
+                          {row.mapa}
+                        </td>
+                        <td className="p-3.5 text-center font-semibold text-slate-700">
+                          {row.instagram}
+                        </td>
+                        <td className="p-3.5 text-center font-semibold text-slate-700">
+                          {row.site}
+                        </td>
+                        <td className="p-3.5 text-center font-black text-teal-900 bg-teal-50/40">
+                          {row.total}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                  <tfoot className="bg-teal-950 text-white font-extrabold">
+                    <tr>
+                      <td className="p-3.5">TOTAL GERAL</td>
+                      <td className="p-3.5 text-center">{dashboardStats.totals.saibaMais}</td>
+                      <td className="p-3.5 text-center">{dashboardStats.totals.zap}</td>
+                      <td className="p-3.5 text-center">{dashboardStats.totals.video}</td>
+                      <td className="p-3.5 text-center">{dashboardStats.totals.mapa}</td>
+                      <td className="p-3.5 text-center">{dashboardStats.totals.instagram}</td>
+                      <td className="p-3.5 text-center">{dashboardStats.totals.site}</td>
+                      <td className="p-3.5 text-center bg-teal-800">
+                        {dashboardStats.totals.total}
+                      </td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ABA 2: EXPERIÊNCIAS */}
         {tab === "experiencias" && (
           <div>
             <div className="flex items-center justify-between mb-4">
@@ -571,7 +1079,7 @@ export default function AdminPage() {
           </div>
         )}
 
-        {/* ABA 2: SLIDES */}
+        {/* ABA 3: SLIDES */}
         {tab === "slides" && (
           <div>
             <div className="flex items-center justify-between mb-4">
@@ -632,7 +1140,7 @@ export default function AdminPage() {
           </div>
         )}
 
-        {/* ABA 3: BANNERS, VÍDEO HORIZONTAL, COMO CHEGAR, ESSÊNCIA, PARCEIROS & RODAPÉ */}
+        {/* ABA 4: BANNERS, VÍDEO HORIZONTAL, COMO CHEGAR, ESSÊNCIA, PARCEIROS & RODAPÉ */}
         {tab === "secoes" && (
           <form onSubmit={handleSaveHomeSections} className="space-y-6 max-w-4xl">
             <div className="bg-white rounded-3xl border border-slate-200 p-6 space-y-4 shadow-sm">
@@ -1013,39 +1521,6 @@ export default function AdminPage() {
             </button>
           </form>
         )}
-
-        {/* ABA 4: CLIQUES */}
-        {tab === "cliques" && (
-          <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
-            <div className="p-4 border-b border-slate-100 font-extrabold text-slate-900 text-sm">
-              Últimos 100 cliques registrados no site
-            </div>
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 text-slate-600 uppercase">
-                  <tr>
-                    <th className="p-3">Empresa</th>
-                    <th className="p-3">Ação</th>
-                    <th className="p-3">Cidade (IP)</th>
-                    <th className="p-3">Data / Hora</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {clicks.map((c) => (
-                    <tr key={c.id}>
-                      <td className="p-3 font-bold text-slate-900">{c.empresa}</td>
-                      <td className="p-3 text-teal-700 font-semibold">{c.acao}</td>
-                      <td className="p-3 text-slate-600">{c.cidade}</td>
-                      <td className="p-3 text-slate-500">
-                        {c.data} às {c.hora}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
       </main>
 
       {/* MODAL DE EDIÇÃO DE EXPERIÊNCIA */}
@@ -1164,7 +1639,6 @@ export default function AdminPage() {
               />
             </div>
 
-            {/* Imagem Principal 3:2 (Mesma arte para Card da Home e Topo Saiba Mais) */}
             <div className="p-4 rounded-2xl bg-teal-50/70 border border-teal-200 space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <label className="text-xs font-extrabold text-teal-950">
@@ -1197,7 +1671,6 @@ export default function AdminPage() {
               />
             </div>
 
-            {/* Galeria de Fotos 3:2 */}
             <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <label className="text-xs font-extrabold text-slate-800">
@@ -1245,14 +1718,10 @@ export default function AdminPage() {
               )}
             </div>
 
-            {/* Múltiplos Vídeos via Link (YouTube, Shorts, Google Drive ou MP4) */}
             <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
               <label className="block text-xs font-extrabold text-slate-800">
                 Vídeos da Experiência via Link (Aparecem abaixo da Galeria) • <span className="px-2 py-0.5 rounded bg-purple-700 text-white">YouTube, Shorts, Google Drive ou MP4</span>
               </label>
-              <p className="text-[11px] text-slate-500">
-                Cole o link do vídeo (pode adicionar vários) e clique em <strong>Adicionar Vídeo</strong>.
-              </p>
               <div className="flex gap-2">
                 <input
                   type="url"
