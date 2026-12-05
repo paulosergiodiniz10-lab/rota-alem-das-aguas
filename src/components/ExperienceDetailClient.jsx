@@ -19,6 +19,42 @@ import {
   Image as ImageIcon
 } from "lucide-react";
 
+function parseVideoEmbed(url) {
+  if (!url) return null;
+  const cleanUrl = url.trim();
+
+  // YouTube (watch?v=, youtu.be/, shorts/, embed/)
+  const ytMatch = cleanUrl.match(
+    /(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/
+  );
+  if (ytMatch && ytMatch[1]) {
+    return {
+      type: "iframe",
+      src: `https://www.youtube.com/embed/${ytMatch[1]}?rel=0`,
+      isVertical: cleanUrl.includes("/shorts/")
+    };
+  }
+
+  // Google Drive (/file/d/ID/view ou open?id=ID)
+  const driveMatch =
+    cleanUrl.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/) ||
+    cleanUrl.match(/drive\.google\.com\/open\?id=([a-zA-Z0-9_-]+)/);
+  if (driveMatch && driveMatch[1]) {
+    return {
+      type: "iframe",
+      src: `https://drive.google.com/file/d/${driveMatch[1]}/preview`,
+      isVertical: true
+    };
+  }
+
+  // MP4 ou link direto de vídeo
+  return {
+    type: "video",
+    src: cleanUrl,
+    isVertical: true
+  };
+}
+
 export default function ExperienceDetailClient({ slug, lang = "pt" }) {
   const isEn = lang === "en";
   const initial = DEFAULT_PARTNERS.find((p) => p.slug === slug) || null;
@@ -35,7 +71,7 @@ export default function ExperienceDetailClient({ slug, lang = "pt" }) {
           setPartner({ id: snap.docs[0].id, ...snap.docs[0].data() });
         }
       } catch {
-        // Mantém fallback estático se offline ou ainda não importado
+        // Mantém fallback estático
       } finally {
         setLoading(false);
       }
@@ -74,7 +110,7 @@ export default function ExperienceDetailClient({ slug, lang = "pt" }) {
     : partner.fullDescPt || partner.shortDescPt;
 
   const photos = Array.from(
-    new Set([partner.image, ...(partner.gallery || [])].filter(Boolean))
+    new Set([...(partner.gallery || []), partner.image].filter(Boolean))
   );
 
   const videos = Array.from(
@@ -120,10 +156,10 @@ export default function ExperienceDetailClient({ slug, lang = "pt" }) {
       </header>
 
       <main className="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
-        {/* Cabeçalho da Empresa */}
-        <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm mb-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12">
-            <div className="lg:col-span-5 aspect-[4/5] lg:aspect-auto bg-slate-100 relative">
+        {/* 1. CABEÇALHO DA EMPRESA (FOTO PRINCIPAL 3:2 SEM CORTES) */}
+        <div className="bg-white rounded-3xl border border-slate-200/80 overflow-hidden shadow-sm mb-12">
+          <div className="grid grid-cols-1 lg:grid-cols-12 items-center">
+            <div className="lg:col-span-6 aspect-[3/2] bg-slate-100 overflow-hidden">
               <img
                 src={partner.image}
                 alt={name}
@@ -131,10 +167,10 @@ export default function ExperienceDetailClient({ slug, lang = "pt" }) {
               />
             </div>
 
-            <div className="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-between space-y-6">
+            <div className="lg:col-span-6 p-6 sm:p-10 flex flex-col justify-between space-y-6">
               <div>
-                <div className="flex flex-wrap items-center gap-2.5 mb-4">
-                  <span className="px-3.5 py-1 rounded-full bg-teal-100 text-teal-800 text-xs font-extrabold uppercase">
+                <div className="flex flex-wrap items-center gap-2.5 mb-3">
+                  <span className="px-3.5 py-1 rounded-full bg-teal-50 text-teal-700 border border-teal-200/80 text-xs font-extrabold uppercase">
                     {category}
                   </span>
                   {partner.city && (
@@ -145,26 +181,26 @@ export default function ExperienceDetailClient({ slug, lang = "pt" }) {
                   )}
                 </div>
 
-                <h1 className="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mb-4">
+                <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-3">
                   {name}
                 </h1>
 
-                <p className="text-slate-600 text-base sm:text-lg leading-relaxed whitespace-pre-line">
+                <p className="text-slate-600 text-sm sm:text-base leading-relaxed whitespace-pre-line">
                   {fullDesc}
                 </p>
               </div>
 
-              {/* Botões de Ação */}
-              <div className="pt-6 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {/* Botões de Ação Leves */}
+              <div className="pt-5 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {partner.whatsapp && (
                   <a
                     href={partner.whatsapp}
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => trackClick(partner.namePt, "WhatsApp", true)}
-                    className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm shadow-md shadow-emerald-600/20 transition-all"
+                    className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs sm:text-sm transition-colors"
                   >
-                    <MessageCircle className="w-5 h-5" />
+                    <MessageCircle className="w-4 h-4" />
                     {isEn ? "Chat on WhatsApp" : "Falar no WhatsApp"}
                   </a>
                 )}
@@ -175,9 +211,9 @@ export default function ExperienceDetailClient({ slug, lang = "pt" }) {
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => trackClick(partner.namePt, "Como Chegar", true)}
-                    className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-teal-600 hover:bg-teal-500 text-white font-extrabold text-sm transition-all"
+                    className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs sm:text-sm transition-colors"
                   >
-                    <Navigation className="w-5 h-5" />
+                    <Navigation className="w-4 h-4" />
                     {isEn ? "Get Directions" : "Como Chegar"}
                   </a>
                 )}
@@ -188,7 +224,7 @@ export default function ExperienceDetailClient({ slug, lang = "pt" }) {
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => trackClick(partner.namePt, "Instagram")}
-                    className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm transition-all"
+                    className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-pink-50 hover:bg-pink-100 text-pink-700 border border-pink-200/70 font-bold text-xs sm:text-sm transition-colors"
                   >
                     <Instagram className="w-4 h-4 text-pink-600" />
                     Instagram
@@ -201,7 +237,7 @@ export default function ExperienceDetailClient({ slug, lang = "pt" }) {
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => trackClick(partner.namePt, "Site Oficial")}
-                    className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm transition-all"
+                    className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs sm:text-sm transition-colors"
                   >
                     <Globe className="w-4 h-4 text-teal-700" />
                     {isEn ? "Official Website" : "Site Oficial"}
@@ -212,35 +248,9 @@ export default function ExperienceDetailClient({ slug, lang = "pt" }) {
           </div>
         </div>
 
-        {/* Galeria de Vídeos Verticais 9:16 */}
-        {videos.length > 0 && (
+        {/* 2. GALERIA DE FOTOS (LOGO ABAIXO DA SEÇÃO PRINCIPAL) */}
+        {photos.length > 0 && (
           <section className="mb-12">
-            <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 mb-5 flex items-center gap-2">
-              <Play className="w-5 h-5 text-teal-600 fill-current" />
-              {isEn ? "Experience Videos" : "Vídeos da Experiência"}
-            </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-              {videos.map((videoUrl, i) => (
-                <div
-                  key={i}
-                  className="aspect-[9/16] rounded-3xl overflow-hidden bg-black border border-slate-200 shadow-md"
-                >
-                  <video
-                    src={videoUrl}
-                    controls
-                    playsInline
-                    preload="metadata"
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {/* Galeria de Fotos */}
-        {photos.length > 1 && (
-          <section>
             <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 mb-5 flex items-center gap-2">
               <ImageIcon className="w-5 h-5 text-teal-600" />
               {isEn ? "Photo Gallery" : "Galeria de Fotos"}
@@ -251,7 +261,7 @@ export default function ExperienceDetailClient({ slug, lang = "pt" }) {
                   key={i}
                   type="button"
                   onClick={() => setActivePhoto(photoUrl)}
-                  className="aspect-square rounded-2xl overflow-hidden bg-slate-200 border border-slate-200 hover:opacity-90 transition-opacity cursor-pointer"
+                  className="aspect-[3/2] rounded-2xl overflow-hidden bg-slate-200 border border-slate-200/80 shadow-sm hover:opacity-90 transition-opacity cursor-pointer"
                 >
                   <img
                     src={photoUrl}
@@ -261,6 +271,48 @@ export default function ExperienceDetailClient({ slug, lang = "pt" }) {
                   />
                 </button>
               ))}
+            </div>
+          </section>
+        )}
+
+        {/* 3. VÍDEOS DA EXPERIÊNCIA (ABAIXO DA GALERIA — YOUTUBE, SHORTS, DRIVE OU MP4) */}
+        {videos.length > 0 && (
+          <section>
+            <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 mb-5 flex items-center gap-2">
+              <Play className="w-5 h-5 text-teal-600 fill-current" />
+              {isEn ? "Experience Videos" : "Vídeos da Experiência"}
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+              {videos.map((rawUrl, i) => {
+                const parsed = parseVideoEmbed(rawUrl);
+                if (!parsed) return null;
+
+                return (
+                  <div
+                    key={i}
+                    className="aspect-[9/16] rounded-3xl overflow-hidden bg-black border border-slate-200 shadow-md"
+                  >
+                    {parsed.type === "iframe" ? (
+                      <iframe
+                        src={parsed.src}
+                        title={`${name} vídeo ${i + 1}`}
+                        className="w-full h-full border-0"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowFullScreen
+                        loading="lazy"
+                      />
+                    ) : (
+                      <video
+                        src={parsed.src}
+                        controls
+                        playsInline
+                        preload="metadata"
+                        className="w-full h-full object-cover"
+                      />
+                    )}
+                  </div>
+                );
+              })}
             </div>
           </section>
         )}
