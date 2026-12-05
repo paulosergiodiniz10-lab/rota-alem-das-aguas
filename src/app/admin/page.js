@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import {
   signInWithEmailAndPassword,
@@ -45,19 +45,14 @@ import {
   Image as ImageIcon,
   BarChart3,
   LayoutTemplate,
+  BookOpen,
+  ArrowUp,
+  ArrowDown,
   ExternalLink,
   CheckCircle2,
   Loader2,
   Sparkles,
-  Download,
-  MessageCircle,
-  Info,
-  MousePointerClick,
-  Play,
-  MapPin,
-  Instagram,
-  Globe,
-  TrendingUp
+  Download
 } from "lucide-react";
 
 const EMPTY_PARTNER = {
@@ -98,37 +93,6 @@ const EMPTY_SLIDE = {
   subtitleEn: ""
 };
 
-function classifyAction(acaoRaw = "") {
-  const a = acaoRaw.toLowerCase();
-  if (a.includes("saiba mais") || a.includes("detalhes") || a.includes("abrir")) {
-    return "saibaMais";
-  }
-  if (a.includes("whatsapp") || a.includes("zap")) {
-    return "zap";
-  }
-  if (a.includes("video") || a.includes("vídeo")) {
-    return "video";
-  }
-  if (a.includes("chegar") || a.includes("mapa") || a.includes("maps")) {
-    return "mapa";
-  }
-  if (a.includes("instagram")) {
-    return "instagram";
-  }
-  if (a.includes("site")) {
-    return "site";
-  }
-  return "outros";
-}
-
-function parseBrDate(dateStr = "") {
-  const parts = dateStr.split("/");
-  if (parts.length !== 3) return null;
-  const [dd, mm, yyyy] = parts.map(Number);
-  if (!dd || !mm || !yyyy) return null;
-  return new Date(yyyy, mm - 1, dd);
-}
-
 export default function AdminPage() {
   const [user, setUser] = useState(null);
   const [authLoading, setAuthLoading] = useState(true);
@@ -145,14 +109,15 @@ export default function AdminPage() {
   const [footerConfig, setFooterConfig] = useState(DEFAULT_FOOTER_CONFIG);
   const [agencies, setAgencies] = useState(DEFAULT_AGENCIES);
   const [sponsors, setSponsors] = useState(DEFAULT_SPONSORS);
-
-  // Filtros do Dashboard
-  const [periodFilter, setPeriodFilter] = useState("ALL");
-  const [companyFilter, setCompanyFilter] = useState("ALL");
+  const [bookPages, setBookPages] = useState([]);
 
   const [editingPartner, setEditingPartner] = useState(null);
   const [editingSlide, setEditingSlide] = useState(null);
   const [newVideoUrl, setNewVideoUrl] = useState("");
+  const [newBookUrl, setNewBookUrl] = useState("");
+
+  const [filterCompany, setFilterCompany] = useState("ALL");
+  const [filterPeriod, setFilterPeriod] = useState("ALL");
 
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -184,7 +149,7 @@ export default function AdminPage() {
       );
       setSlides(sSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
 
-      const cSnap = await getDocs(query(collection(db, "cliques"), limit(5000)));
+      const cSnap = await getDocs(query(collection(db, "cliques"), limit(2000)));
       setClicks(cSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
 
       const cfgSnap = await getDoc(doc(db, "config", "home"));
@@ -195,6 +160,11 @@ export default function AdminPage() {
       const ftSnap = await getDoc(doc(db, "config", "footer"));
       if (ftSnap.exists()) {
         setFooterConfig((prev) => ({ ...prev, ...ftSnap.data() }));
+      }
+
+      const bookSnap = await getDoc(doc(db, "config", "book"));
+      if (bookSnap.exists() && Array.isArray(bookSnap.data().pages)) {
+        setBookPages(bookSnap.data().pages);
       }
 
       const agSnap = await getDocs(collection(db, "agencias"));
@@ -209,174 +179,6 @@ export default function AdminPage() {
     } catch (err) {
       console.error(err);
     }
-  }
-
-  // Filtragem e agregação do Dashboard
-  const filteredClicks = useMemo(() => {
-    const now = new Date();
-    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-
-    return clicks.filter((c) => {
-      if (companyFilter !== "ALL" && c.empresa !== companyFilter) return false;
-      if (periodFilter === "ALL") return true;
-
-      const d = parseBrDate(c.data);
-      if (!d) return true;
-
-      if (periodFilter === "TODAY") {
-        return d.getTime() === todayStart.getTime();
-      }
-      if (periodFilter === "7D") {
-        const diffDays = (todayStart - d) / (1000 * 60 * 60 * 24);
-        return diffDays >= 0 && diffDays <= 7;
-      }
-      if (periodFilter === "30D") {
-        const diffDays = (todayStart - d) / (1000 * 60 * 60 * 24);
-        return diffDays >= 0 && diffDays <= 30;
-      }
-      return true;
-    });
-  }, [clicks, periodFilter, companyFilter]);
-
-  const dashboardStats = useMemo(() => {
-    const totals = {
-      total: 0,
-      saibaMais: 0,
-      zap: 0,
-      video: 0,
-      mapa: 0,
-      instagram: 0,
-      site: 0,
-      iconesTotal: 0
-    };
-
-    const byCompanyMap = new Map();
-
-    // Inicializa com todas as empresas cadastradas para aparecerem mesmo com 0 cliques
-    partners.forEach((p) => {
-      if (companyFilter === "ALL" || companyFilter === p.namePt) {
-        byCompanyMap.set(p.namePt, {
-          empresa: p.namePt,
-          categoria: p.categoryPt || "-",
-          cidade: p.city || "-",
-          saibaMais: 0,
-          zap: 0,
-          video: 0,
-          mapa: 0,
-          instagram: 0,
-          site: 0,
-          iconesTotal: 0,
-          total: 0
-        });
-      }
-    });
-
-    filteredClicks.forEach((c) => {
-      const emp = c.empresa || "Outros";
-      const type = classifyAction(c.acao);
-
-      totals.total += 1;
-      if (type === "saibaMais") totals.saibaMais += 1;
-      else if (type === "zap") totals.zap += 1;
-      else {
-        totals.iconesTotal += 1;
-        if (totals[type] !== undefined) totals[type] += 1;
-      }
-
-      if (!byCompanyMap.has(emp)) {
-        byCompanyMap.set(emp, {
-          empresa: emp,
-          categoria: "-",
-          cidade: "-",
-          saibaMais: 0,
-          zap: 0,
-          video: 0,
-          mapa: 0,
-          instagram: 0,
-          site: 0,
-          iconesTotal: 0,
-          total: 0
-        });
-      }
-
-      const row = byCompanyMap.get(emp);
-      row.total += 1;
-      if (type === "saibaMais") row.saibaMais += 1;
-      else if (type === "zap") row.zap += 1;
-      else {
-        row.iconesTotal += 1;
-        if (row[type] !== undefined) row[type] += 1;
-      }
-    });
-
-    const ranking = Array.from(byCompanyMap.values()).sort(
-      (a, b) => b.total - a.total
-    );
-
-    const maxClicks = ranking.length > 0 ? Math.max(ranking[0].total, 1) : 1;
-
-    return { totals, ranking, maxClicks };
-  }, [filteredClicks, partners, companyFilter]);
-
-  function handleExportExcel() {
-    const headers = [
-      "Empresa Parceira",
-      "Categoria",
-      "Cidade",
-      "Saiba Mais",
-      "WhatsApp (Zap)",
-      "Icone Video",
-      "Icone Mapa",
-      "Icone Instagram",
-      "Site Oficial",
-      "Total Icones",
-      "Total Geral de Acessos"
-    ];
-
-    const rows = dashboardStats.ranking.map((r) => [
-      `"${(r.empresa || "").replace(/"/g, '""')}"`,
-      `"${(r.categoria || "").replace(/"/g, '""')}"`,
-      `"${(r.cidade || "").replace(/"/g, '""')}"`,
-      r.saibaMais,
-      r.zap,
-      r.video,
-      r.mapa,
-      r.instagram,
-      r.site,
-      r.iconesTotal,
-      r.total
-    ]);
-
-    // Linha de Total Geral no final da planilha
-    rows.push([
-      '"TOTAL GERAL"',
-      '""',
-      '""',
-      dashboardStats.totals.saibaMais,
-      dashboardStats.totals.zap,
-      dashboardStats.totals.video,
-      dashboardStats.totals.mapa,
-      dashboardStats.totals.instagram,
-      dashboardStats.totals.site,
-      dashboardStats.totals.iconesTotal,
-      dashboardStats.totals.total
-    ]);
-
-    const csvContent =
-      "\uFEFF" +
-      [headers.join(";"), ...rows.map((e) => e.join(";"))].join("\n");
-
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    const today = new Date().toISOString().slice(0, 10);
-    link.href = url;
-    link.setAttribute("download", `relatorio-acessos-rota-${today}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-    notify("Planilha Excel exportada com sucesso!");
   }
 
   async function handleLogin(e) {
@@ -431,6 +233,53 @@ export default function AdminPage() {
     } finally {
       setUploading(false);
     }
+  }
+
+  // Upload em lote das páginas do Book Digital
+  async function handleUploadMultipleBookPages(fileList) {
+    const files = Array.from(fileList || []).sort((a, b) =>
+      a.name.localeCompare(b.name, undefined, { numeric: true })
+    );
+    if (files.length === 0) return;
+
+    setUploading(true);
+    try {
+      const uploadedUrls = [];
+      for (const file of files) {
+        const url = await uploadToCloudinary(file);
+        uploadedUrls.push(url);
+      }
+      setBookPages((prev) => [...prev, ...uploadedUrls]);
+      notify(`${uploadedUrls.length} página(s) adicionada(s) ao Book!`);
+    } catch (err) {
+      alert("Erro no envio em lote: " + err.message);
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  async function handleSaveBook() {
+    setBusy(true);
+    try {
+      await setDoc(doc(db, "config", "book"), {
+        pages: bookPages,
+        updatedAt: new Date().toISOString()
+      });
+      notify("Book Digital salvo e publicado!");
+    } catch (err) {
+      alert("Erro ao salvar Book: " + err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function moveBookPage(index, direction) {
+    const target = index + direction;
+    if (target < 0 || target >= bookPages.length) return;
+    const copy = [...bookPages];
+    const [removed] = copy.splice(index, 1);
+    copy.splice(target, 0, removed);
+    setBookPages(copy);
   }
 
   async function handleSavePartner(e) {
@@ -545,6 +394,131 @@ export default function AdminPage() {
     } finally {
       setBusy(false);
     }
+  }
+
+  // Cálculo do Dashboard e Exportação Excel
+  const filteredClicks = clicks.filter((c) => {
+    if (filterCompany !== "ALL" && c.empresa !== filterCompany) return false;
+    if (filterPeriod === "ALL") return true;
+    if (!c.data) return false;
+    const [d, m, y] = c.data.split("/").map(Number);
+    if (!d || !m || !y) return false;
+    const clickDate = new Date(y, m - 1, d);
+    const now = new Date();
+    const diffDays = (now - clickDate) / (1000 * 60 * 60 * 24);
+    if (filterPeriod === "TODAY") return diffDays < 1 && now.getDate() === d;
+    if (filterPeriod === "7D") return diffDays <= 7;
+    if (filterPeriod === "30D") return diffDays <= 30;
+    return true;
+  });
+
+  const kpiSaibaMais = filteredClicks.filter((c) =>
+    (c.acao || "").toLowerCase().includes("saiba mais")
+  ).length;
+  const kpiZap = filteredClicks.filter((c) =>
+    (c.acao || "").toLowerCase().includes("whatsapp")
+  ).length;
+  const kpiVideo = filteredClicks.filter((c) =>
+    (c.acao || "").toLowerCase().includes("video")
+  ).length;
+  const kpiMapa = filteredClicks.filter((c) =>
+    (c.acao || "").toLowerCase().includes("chegar")
+  ).length;
+  const kpiInsta = filteredClicks.filter((c) =>
+    (c.acao || "").toLowerCase().includes("instagram")
+  ).length;
+  const kpiSite = filteredClicks.filter((c) =>
+    (c.acao || "").toLowerCase().includes("site")
+  ).length;
+  const kpiIcones = kpiVideo + kpiMapa + kpiInsta + kpiSite;
+
+  const companyNames = Array.from(
+    new Set([
+      ...partners.map((p) => p.namePt),
+      ...filteredClicks.map((c) => c.empresa).filter(Boolean)
+    ])
+  );
+
+  const companySummary = companyNames
+    .map((emp) => {
+      const list = filteredClicks.filter((c) => c.empresa === emp);
+      const saibaMais = list.filter((c) =>
+        (c.acao || "").toLowerCase().includes("saiba mais")
+      ).length;
+      const zap = list.filter((c) =>
+        (c.acao || "").toLowerCase().includes("whatsapp")
+      ).length;
+      const video = list.filter((c) =>
+        (c.acao || "").toLowerCase().includes("video")
+      ).length;
+      const mapa = list.filter((c) =>
+        (c.acao || "").toLowerCase().includes("chegar")
+      ).length;
+      const insta = list.filter((c) =>
+        (c.acao || "").toLowerCase().includes("instagram")
+      ).length;
+      const site = list.filter((c) =>
+        (c.acao || "").toLowerCase().includes("site")
+      ).length;
+      return {
+        empresa: emp,
+        saibaMais,
+        zap,
+        video,
+        mapa,
+        insta,
+        site,
+        total: saibaMais + zap + video + mapa + insta + site
+      };
+    })
+    .sort((a, b) => b.total - a.total);
+
+  const maxTotal = Math.max(1, ...companySummary.map((r) => r.total));
+
+  function handleExportExcel() {
+    const headers = [
+      "Empresa Parceira",
+      "Saiba Mais",
+      "WhatsApp (Zap)",
+      "Icone Video",
+      "Icone Mapa",
+      "Icone Instagram",
+      "Icone Site",
+      "Total de Acessos"
+    ];
+    const rows = companySummary.map((r) => [
+      `"${r.empresa}"`,
+      r.saibaMais,
+      r.zap,
+      r.video,
+      r.mapa,
+      r.insta,
+      r.site,
+      r.total
+    ]);
+    rows.push([
+      '"TOTAL GERAL"',
+      kpiSaibaMais,
+      kpiZap,
+      kpiVideo,
+      kpiMapa,
+      kpiInsta,
+      kpiSite,
+      filteredClicks.length
+    ]);
+
+    const csvContent =
+      "\uFEFF" +
+      [headers.join(";"), ...rows.map((e) => e.join(";"))].join("\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `relatorio-acessos-rota-${new Date()
+      .toISOString()
+      .slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
   }
 
   if (authLoading) {
@@ -663,22 +637,22 @@ export default function AdminPage() {
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 pt-6">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-          <div className="flex items-center gap-2 overflow-x-auto">
+          <div className="flex items-center gap-2 overflow-x-auto pb-1">
             <button
               onClick={() => setTab("dashboard")}
-              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold cursor-pointer ${
+              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold cursor-pointer whitespace-nowrap ${
                 tab === "dashboard"
                   ? "bg-teal-600 text-white shadow"
                   : "bg-white text-slate-700"
               }`}
             >
               <BarChart3 className="w-4 h-4" />
-              Dashboard & Relatórios ({clicks.length})
+              Dashboard ({clicks.length})
             </button>
 
             <button
               onClick={() => setTab("experiencias")}
-              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold cursor-pointer ${
+              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold cursor-pointer whitespace-nowrap ${
                 tab === "experiencias"
                   ? "bg-teal-600 text-white shadow"
                   : "bg-white text-slate-700"
@@ -689,8 +663,20 @@ export default function AdminPage() {
             </button>
 
             <button
+              onClick={() => setTab("book")}
+              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold cursor-pointer whitespace-nowrap ${
+                tab === "book"
+                  ? "bg-teal-600 text-white shadow"
+                  : "bg-white text-slate-700"
+              }`}
+            >
+              <BookOpen className="w-4 h-4" />
+              Book Digital ({bookPages.length})
+            </button>
+
+            <button
               onClick={() => setTab("slides")}
-              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold cursor-pointer ${
+              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold cursor-pointer whitespace-nowrap ${
                 tab === "slides"
                   ? "bg-teal-600 text-white shadow"
                   : "bg-white text-slate-700"
@@ -702,14 +688,14 @@ export default function AdminPage() {
 
             <button
               onClick={() => setTab("secoes")}
-              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold cursor-pointer ${
+              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold cursor-pointer whitespace-nowrap ${
                 tab === "secoes"
                   ? "bg-teal-600 text-white shadow"
                   : "bg-white text-slate-700"
               }`}
             >
               <LayoutTemplate className="w-4 h-4" />
-              Banners, Vídeo, Parceiros & Rodapé
+              Banners, Vídeo & Rodapé
             </button>
           </div>
 
@@ -723,151 +709,107 @@ export default function AdminPage() {
           </button>
         </div>
 
-        {/* ABA 1: DASHBOARD EXECUTIVO & EXPORTAÇÃO EXCEL */}
+        {/* ABA 1: DASHBOARD EXECUTIVO */}
         {tab === "dashboard" && (
           <div className="space-y-6">
-            {/* Cabeçalho Executivo com Filtros e Botão Excel */}
-            <div className="bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-sm flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
-              <div>
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-teal-600">
-                  <TrendingUp className="w-3.5 h-3.5" />
-                  Indicadores de Desempenho
-                </span>
-                <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900">
-                  Dashboard de Acessos por Empresa e Botão
-                </h2>
-              </div>
+            <div className="bg-white rounded-3xl border border-slate-200 p-5 flex flex-wrap items-center justify-between gap-4 shadow-sm">
+              <div className="flex flex-wrap items-center gap-2">
+                {[
+                  { id: "ALL", label: "Todo Período" },
+                  { id: "TODAY", label: "Hoje" },
+                  { id: "7D", label: "7 Dias" },
+                  { id: "30D", label: "30 Dias" }
+                ].map((p) => (
+                  <button
+                    key={p.id}
+                    onClick={() => setFilterPeriod(p.id)}
+                    className={`px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer ${
+                      filterPeriod === p.id
+                        ? "bg-teal-600 text-white"
+                        : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                    }`}
+                  >
+                    {p.label}
+                  </button>
+                ))}
 
-              <div className="flex flex-wrap items-center gap-2.5">
-                {/* Filtro Período */}
-                <div className="flex items-center bg-slate-100 p-1 rounded-xl">
-                  {[
-                    { id: "ALL", label: "Todo Período" },
-                    { id: "TODAY", label: "Hoje" },
-                    { id: "7D", label: "7 Dias" },
-                    { id: "30D", label: "30 Dias" }
-                  ].map((p) => (
-                    <button
-                      key={p.id}
-                      onClick={() => setPeriodFilter(p.id)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-all ${
-                        periodFilter === p.id
-                          ? "bg-white text-teal-800 shadow-sm"
-                          : "text-slate-600 hover:text-slate-900"
-                      }`}
-                    >
-                      {p.label}
-                    </button>
-                  ))}
-                </div>
-
-                {/* Filtro Empresa */}
                 <select
-                  value={companyFilter}
-                  onChange={(e) => setCompanyFilter(e.target.value)}
-                  className="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                  value={filterCompany}
+                  onChange={(e) => setFilterCompany(e.target.value)}
+                  className="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 bg-white"
                 >
                   <option value="ALL">Todas as Empresas</option>
-                  {partners.map((p) => (
-                    <option key={p.id} value={p.namePt}>
-                      {p.namePt}
+                  {companyNames.map((name) => (
+                    <option key={name} value={name}>
+                      {name}
                     </option>
                   ))}
                 </select>
-
-                {/* Botão Exportar Excel */}
-                <button
-                  type="button"
-                  onClick={handleExportExcel}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shadow-sm cursor-pointer transition-colors"
-                >
-                  <Download className="w-4 h-4" />
-                  Baixar Excel (.csv)
-                </button>
               </div>
+
+              <button
+                onClick={handleExportExcel}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold cursor-pointer shadow-sm"
+              >
+                <Download className="w-4 h-4" />
+                Baixar Excel (.csv)
+              </button>
             </div>
 
-            {/* 4 Cards de KPIs Principais */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="bg-gradient-to-br from-teal-900 to-teal-950 text-white rounded-3xl p-5 shadow-sm">
-                <div className="flex items-center justify-between mb-3">
-                  <span className="text-xs font-bold uppercase tracking-wider text-teal-200">
-                    Total de Acessos
-                  </span>
-                  <div className="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center">
-                    <MousePointerClick className="w-5 h-5 text-teal-300" />
-                  </div>
-                </div>
-                <p className="text-3xl font-black">{dashboardStats.totals.total}</p>
+            {/* Cards KPI */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="bg-teal-950 text-white rounded-3xl p-5 shadow-sm">
+                <p className="text-xs font-bold uppercase text-teal-300">
+                  Total de Acessos
+                </p>
+                <p className="text-3xl font-black mt-1">{filteredClicks.length}</p>
                 <p className="text-[11px] text-teal-200/80 mt-1">
-                  Soma de todos os botões e ícones
+                  Cliques registrados no período
                 </p>
               </div>
 
-              <div className="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-sm">
-                <div className="flex items-center justify-between mb-3">
-                  <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                    Saiba Mais (Página)
-                  </span>
-                  <div className="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
-                    <Info className="w-5 h-5" />
-                  </div>
-                </div>
-                <p className="text-3xl font-black text-slate-900">
-                  {dashboardStats.totals.saibaMais}
+              <div className="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm">
+                <p className="text-xs font-bold uppercase text-sky-600">
+                  Botão Saiba Mais
+                </p>
+                <p className="text-3xl font-black text-slate-900 mt-1">
+                  {kpiSaibaMais}
                 </p>
                 <p className="text-[11px] text-slate-400 mt-1">
-                  Visitas na página interna do parceiro
+                  Aberturas da página interna
                 </p>
               </div>
 
-              <div className="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-sm">
-                <div className="flex items-center justify-between mb-3">
-                  <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                    Cliques no Zap
-                  </span>
-                  <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                    <MessageCircle className="w-5 h-5" />
-                  </div>
-                </div>
-                <p className="text-3xl font-black text-emerald-600">
-                  {dashboardStats.totals.zap}
+              <div className="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm">
+                <p className="text-xs font-bold uppercase text-emerald-600">
+                  Botão Zap (WhatsApp)
                 </p>
+                <p className="text-3xl font-black text-slate-900 mt-1">{kpiZap}</p>
                 <p className="text-[11px] text-slate-400 mt-1">
-                  Conversões diretas para atendimento
+                  Leads diretos no WhatsApp
                 </p>
               </div>
 
-              <div className="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-sm">
-                <div className="flex items-center justify-between mb-3">
-                  <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                    Ícones (Vídeo/Mapa/Insta)
-                  </span>
-                  <div className="w-9 h-9 rounded-xl bg-pink-50 text-pink-600 flex items-center justify-center">
-                    <Instagram className="w-5 h-5" />
-                  </div>
-                </div>
-                <p className="text-3xl font-black text-slate-900">
-                  {dashboardStats.totals.iconesTotal}
+              <div className="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm">
+                <p className="text-xs font-bold uppercase text-amber-600">
+                  Ícones (Vídeo/Mapa/Insta)
+                </p>
+                <p className="text-3xl font-black text-slate-900 mt-1">
+                  {kpiIcones}
                 </p>
                 <p className="text-[11px] text-slate-400 mt-1">
-                  Vídeo: {dashboardStats.totals.video} • Mapa: {dashboardStats.totals.mapa} • Insta: {dashboardStats.totals.instagram}
+                  Vídeo: {kpiVideo} • Mapa: {kpiMapa} • Insta: {kpiInsta}
                 </p>
               </div>
             </div>
 
-            {/* Gráfico Visual de Barras Horizontais (Ranking para Reunião) */}
-            <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm">
-              <div className="flex items-center justify-between mb-5">
-                <div>
-                  <h3 className="text-base font-extrabold text-slate-900">
-                    Ranking de Engajamento por Empresa
-                  </h3>
-                  <p className="text-xs text-slate-500">
-                    Distribuição visual entre Saiba Mais, WhatsApp e Ícones
-                  </p>
-                </div>
-                <div className="hidden sm:flex items-center gap-4 text-[11px] font-bold">
+            {/* Gráfico de Ranking */}
+            <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-base font-extrabold text-slate-900">
+                  Ranking de Engajamento por Empresa
+                </h3>
+                <div className="flex items-center gap-4 text-[11px] font-bold">
                   <span className="flex items-center gap-1.5 text-sky-700">
                     <span className="w-2.5 h-2.5 rounded-full bg-sky-500" /> Saiba Mais
                   </span>
@@ -880,38 +822,27 @@ export default function AdminPage() {
                 </div>
               </div>
 
-              <div className="space-y-3.5">
-                {dashboardStats.ranking.map((row, index) => {
-                  const pctSaiba = (row.saibaMais / dashboardStats.maxClicks) * 100;
-                  const pctZap = (row.zap / dashboardStats.maxClicks) * 100;
-                  const pctIcones = (row.iconesTotal / dashboardStats.maxClicks) * 100;
-
+              <div className="space-y-3">
+                {companySummary.map((r) => {
+                  const icones = r.video + r.mapa + r.insta + r.site;
                   return (
-                    <div key={row.empresa} className="space-y-1">
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="font-bold text-slate-800">
-                          <span className="text-teal-600 mr-1.5">#{index + 1}</span>
-                          {row.empresa}
-                        </span>
-                        <span className="font-extrabold text-slate-900">
-                          {row.total} {row.total === 1 ? "acesso" : "acessos"}
-                        </span>
+                    <div key={r.empresa} className="space-y-1">
+                      <div className="flex justify-between text-xs font-bold">
+                        <span className="text-slate-800">{r.empresa}</span>
+                        <span className="text-slate-900">{r.total} cliques</span>
                       </div>
-                      <div className="w-full h-3 rounded-full bg-slate-100 overflow-hidden flex">
+                      <div className="w-full h-3 bg-slate-100 rounded-full overflow-hidden flex">
                         <div
-                          style={{ width: `${pctSaiba}%` }}
-                          className="bg-sky-500 h-full transition-all duration-500"
-                          title={`Saiba Mais: ${row.saibaMais}`}
+                          style={{ width: `${(r.saibaMais / maxTotal) * 100}%` }}
+                          className="bg-sky-500 h-full"
                         />
                         <div
-                          style={{ width: `${pctZap}%` }}
-                          className="bg-emerald-500 h-full transition-all duration-500"
-                          title={`Zap: ${row.zap}`}
+                          style={{ width: `${(r.zap / maxTotal) * 100}%` }}
+                          className="bg-emerald-500 h-full"
                         />
                         <div
-                          style={{ width: `${pctIcones}%` }}
-                          className="bg-amber-400 h-full transition-all duration-500"
-                          title={`Ícones: ${row.iconesTotal}`}
+                          style={{ width: `${(icones / maxTotal) * 100}%` }}
+                          className="bg-amber-400 h-full"
                         />
                       </div>
                     </div>
@@ -920,99 +851,42 @@ export default function AdminPage() {
               </div>
             </div>
 
-            {/* Tabela Detalhada por Empresa e Tipo de Botão/Ícone */}
-            <div className="bg-white rounded-3xl border border-slate-200/80 overflow-hidden shadow-sm">
-              <div className="p-5 border-b border-slate-100 flex items-center justify-between">
-                <h3 className="font-extrabold text-slate-900 text-sm sm:text-base">
-                  Detalhamento Completo por Empresa
-                </h3>
-                <button
-                  type="button"
-                  onClick={handleExportExcel}
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 hover:text-emerald-800 cursor-pointer"
-                >
-                  <Download className="w-3.5 h-3.5" />
-                  Exportar Tabela
-                </button>
-              </div>
-
+            {/* Tabela Detalhada */}
+            <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm">
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-50 text-slate-600 uppercase border-b border-slate-200/70">
+                  <thead className="bg-slate-50 text-slate-600 uppercase border-b">
                     <tr>
                       <th className="p-3.5">Empresa Parceira</th>
                       <th className="p-3.5 text-center text-sky-700">Saiba Mais</th>
                       <th className="p-3.5 text-center text-emerald-700">Zap</th>
-                      <th className="p-3.5 text-center text-rose-600">
-                        <span className="inline-flex items-center gap-1">
-                          <Play className="w-3 h-3" /> Vídeo
-                        </span>
-                      </th>
-                      <th className="p-3.5 text-center text-sky-600">
-                        <span className="inline-flex items-center gap-1">
-                          <MapPin className="w-3 h-3" /> Mapa
-                        </span>
-                      </th>
-                      <th className="p-3.5 text-center text-pink-600">
-                        <span className="inline-flex items-center gap-1">
-                          <Instagram className="w-3 h-3" /> Insta
-                        </span>
-                      </th>
-                      <th className="p-3.5 text-center text-slate-600">
-                        <span className="inline-flex items-center gap-1">
-                          <Globe className="w-3 h-3" /> Site
-                        </span>
-                      </th>
-                      <th className="p-3.5 text-center font-black text-slate-900 bg-slate-100/70">
-                        Total
-                      </th>
+                      <th className="p-3.5 text-center">Vídeo</th>
+                      <th className="p-3.5 text-center">Mapa</th>
+                      <th className="p-3.5 text-center">Instagram</th>
+                      <th className="p-3.5 text-center">Site</th>
+                      <th className="p-3.5 text-center font-black">Total</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
-                    {dashboardStats.ranking.map((row) => (
-                      <tr key={row.empresa} className="hover:bg-slate-50/80">
-                        <td className="p-3.5">
-                          <p className="font-bold text-slate-900">{row.empresa}</p>
-                          <p className="text-[11px] text-slate-400">{row.categoria}</p>
-                        </td>
+                    {companySummary.map((r) => (
+                      <tr key={r.empresa} className="hover:bg-slate-50">
+                        <td className="p-3.5 font-bold text-slate-900">{r.empresa}</td>
                         <td className="p-3.5 text-center font-bold text-sky-700">
-                          {row.saibaMais}
+                          {r.saibaMais}
                         </td>
                         <td className="p-3.5 text-center font-bold text-emerald-700">
-                          {row.zap}
+                          {r.zap}
                         </td>
-                        <td className="p-3.5 text-center font-semibold text-slate-700">
-                          {row.video}
-                        </td>
-                        <td className="p-3.5 text-center font-semibold text-slate-700">
-                          {row.mapa}
-                        </td>
-                        <td className="p-3.5 text-center font-semibold text-slate-700">
-                          {row.instagram}
-                        </td>
-                        <td className="p-3.5 text-center font-semibold text-slate-700">
-                          {row.site}
-                        </td>
+                        <td className="p-3.5 text-center text-slate-600">{r.video}</td>
+                        <td className="p-3.5 text-center text-slate-600">{r.mapa}</td>
+                        <td className="p-3.5 text-center text-slate-600">{r.insta}</td>
+                        <td className="p-3.5 text-center text-slate-600">{r.site}</td>
                         <td className="p-3.5 text-center font-black text-teal-900 bg-teal-50/40">
-                          {row.total}
+                          {r.total}
                         </td>
                       </tr>
                     ))}
                   </tbody>
-                  <tfoot className="bg-teal-950 text-white font-extrabold">
-                    <tr>
-                      <td className="p-3.5">TOTAL GERAL</td>
-                      <td className="p-3.5 text-center">{dashboardStats.totals.saibaMais}</td>
-                      <td className="p-3.5 text-center">{dashboardStats.totals.zap}</td>
-                      <td className="p-3.5 text-center">{dashboardStats.totals.video}</td>
-                      <td className="p-3.5 text-center">{dashboardStats.totals.mapa}</td>
-                      <td className="p-3.5 text-center">{dashboardStats.totals.instagram}</td>
-                      <td className="p-3.5 text-center">{dashboardStats.totals.site}</td>
-                      <td className="p-3.5 text-center bg-teal-800">
-                        {dashboardStats.totals.total}
-                      </td>
-                    </tr>
-                  </tfoot>
                 </table>
               </div>
             </div>
@@ -1079,7 +953,152 @@ export default function AdminPage() {
           </div>
         )}
 
-        {/* ABA 3: SLIDES */}
+        {/* ABA 3: BOOK DIGITAL DE EXPERIÊNCIAS (SLIDE ILUSTRATIVO) */}
+        {tab === "book" && (
+          <div className="space-y-6 max-w-5xl">
+            <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-lg font-extrabold text-slate-900">
+                    Páginas do Book Digital (`/book-experiencias`)
+                  </h2>
+                  <p className="text-xs text-slate-500">
+                    Envie todas as lâminas do Book em lote (Proporção recomendada: <strong>16:11 ou 3:2</strong> — ex: 1600x1100 px). Elas aparecerão como slide interativo.
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <Link
+                    href="/book-experiencias"
+                    target="_blank"
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold"
+                  >
+                    Visualizar Book <ExternalLink className="w-3.5 h-3.5" />
+                  </Link>
+
+                  <button
+                    type="button"
+                    onClick={handleSaveBook}
+                    disabled={busy}
+                    className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-extrabold cursor-pointer shadow"
+                  >
+                    <Save className="w-4 h-4" />
+                    {busy ? "Salvando..." : "Salvar Ordem & Publicar"}
+                  </button>
+                </div>
+              </div>
+
+              {/* Upload em Lote + Link Manual */}
+              <div className="p-5 rounded-2xl bg-teal-50/70 border border-dashed border-teal-300 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div>
+                  <p className="text-sm font-extrabold text-teal-950">
+                    Enviar várias páginas de uma vez
+                  </p>
+                  <p className="text-xs text-teal-800/80">
+                    Selecione todas as imagens (1.jpg, 2.jpg, 3.jpg...) e elas serão ordenadas automaticamente.
+                  </p>
+                </div>
+
+                <label className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-extrabold cursor-pointer shrink-0 shadow-sm">
+                  <Upload className="w-4 h-4" />
+                  {uploading ? "Enviando Páginas..." : "Selecionar Fotos do Book"}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    disabled={uploading}
+                    className="hidden"
+                    onChange={(e) => handleUploadMultipleBookPages(e.target.files)}
+                  />
+                </label>
+              </div>
+
+              <div className="flex gap-2">
+                <input
+                  type="url"
+                  placeholder="Ou cole a URL de uma página do Book (https://...)"
+                  value={newBookUrl}
+                  onChange={(e) => setNewBookUrl(e.target.value)}
+                  className="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!newBookUrl.trim()) return;
+                    setBookPages((prev) => [...prev, newBookUrl.trim()]);
+                    setNewBookUrl("");
+                  }}
+                  className="px-4 py-2.5 rounded-xl bg-slate-800 text-white text-xs font-bold cursor-pointer"
+                >
+                  + Adicionar URL
+                </button>
+              </div>
+
+              {/* Grade das Páginas Cadastradas */}
+              {bookPages.length === 0 ? (
+                <div className="text-center py-12 text-xs text-slate-400">
+                  Nenhuma página enviada ainda. Clique em <strong>Selecionar Fotos do Book</strong> acima.
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 pt-2">
+                  {bookPages.map((imgUrl, idx) => (
+                    <div
+                      key={idx}
+                      className="bg-slate-50 rounded-2xl border border-slate-200 overflow-hidden flex flex-col"
+                    >
+                      <div className="relative aspect-[16/11] bg-slate-200">
+                        <img
+                          src={imgUrl}
+                          alt={`Página ${idx + 1}`}
+                          className="w-full h-full object-cover"
+                        />
+                        <span className="absolute top-2 left-2 px-2.5 py-0.5 rounded-full bg-teal-950/85 text-white text-[11px] font-extrabold">
+                          Página {idx + 1}
+                        </span>
+                      </div>
+
+                      <div className="p-2 flex items-center justify-between gap-1 bg-white">
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => moveBookPage(idx, -1)}
+                            disabled={idx === 0}
+                            title="Mover para trás"
+                            className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 disabled:opacity-30 cursor-pointer"
+                          >
+                            <ArrowUp className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => moveBookPage(idx, 1)}
+                            disabled={idx === bookPages.length - 1}
+                            title="Mover para frente"
+                            className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 disabled:opacity-30 cursor-pointer"
+                          >
+                            <ArrowDown className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setBookPages((prev) => prev.filter((_, i) => i !== idx))
+                          }
+                          title="Excluir página"
+                          className="p-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* ABA 4: SLIDES */}
         {tab === "slides" && (
           <div>
             <div className="flex items-center justify-between mb-4">
@@ -1140,7 +1159,7 @@ export default function AdminPage() {
           </div>
         )}
 
-        {/* ABA 4: BANNERS, VÍDEO HORIZONTAL, COMO CHEGAR, ESSÊNCIA, PARCEIROS & RODAPÉ */}
+        {/* ABA 5: BANNERS, VÍDEO, PARCEIROS & RODAPÉ */}
         {tab === "secoes" && (
           <form onSubmit={handleSaveHomeSections} className="space-y-6 max-w-4xl">
             <div className="bg-white rounded-3xl border border-slate-200 p-6 space-y-4 shadow-sm">
@@ -1181,7 +1200,7 @@ export default function AdminPage() {
               <div className="p-4 rounded-2xl bg-slate-50 border space-y-2">
                 <div className="flex items-center justify-between">
                   <label className="text-xs font-extrabold text-slate-800">
-                    Banner Catálogo de Experiências • Proporção: <span className="px-2 py-0.5 rounded bg-teal-600 text-white">3:1</span> (1400 x 320 px)
+                    Banner Catálogo / Book de Experiências • Proporção: <span className="px-2 py-0.5 rounded bg-teal-600 text-white">3:1</span> (1400 x 320 px)
                   </label>
                   <label className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-teal-600 text-white text-xs font-bold cursor-pointer">
                     <Upload className="w-3.5 h-3.5" /> Enviar Arte
