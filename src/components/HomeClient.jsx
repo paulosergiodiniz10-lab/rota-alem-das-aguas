@@ -205,9 +205,7 @@ export default function HomeClient({ lang = "pt" }) {
                       </p>
                     </div>
 
-                    {/* Rodapé do Card Leve e Clean */}
                     <div className="pt-3 border-t border-slate-100 space-y-2.5">
-                      {/* Linha 1: Saiba Mais + WhatsApp em tons suaves */}
                       <div className="grid grid-cols-2 gap-2">
                         <Link
                           href={detailHref}
@@ -232,7 +230,6 @@ export default function HomeClient({ lang = "pt" }) {
                         )}
                       </div>
 
-                      {/* Linha 2: Atalhos sutis (Vídeo, Mapa, Instagram) */}
                       <div className="flex items-center justify-between px-1">
                         <span className="text-[11px] text-slate-400 truncate">
                           {item.city}
@@ -428,32 +425,32 @@ export default function HomeClient({ lang = "pt" }) {
           </div>
         </section>
 
-        {/* 4. BANNER ESCURO ABAIXO DO VÍDEO */}
-        <section className="relative bg-slate-900 text-white py-16 sm:py-20 overflow-hidden">
+        {/* 4. BANNER SUAVE ABAIXO DO VÍDEO */}
+        <section className="relative bg-slate-800 text-white py-16 sm:py-20 overflow-hidden">
           {homeConfig.bannerDestinoImg && (
             <img
               src={homeConfig.bannerDestinoImg}
               alt=""
-              className="absolute inset-0 w-full h-full object-cover opacity-20"
+              className="absolute inset-0 w-full h-full object-cover opacity-50"
             />
           )}
-          <div className="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-teal-950/85 to-slate-950/90" />
+          <div className="absolute inset-0 bg-gradient-to-r from-slate-900/75 via-teal-950/65 to-slate-900/75" />
 
           <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 text-center">
-            <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight mb-4">
+            <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight mb-4 drop-shadow">
               {isEn ? (
                 <>
                   Much more than a destination,
-                  <span className="block text-teal-400">a complete experience.</span>
+                  <span className="block text-teal-300">a complete experience.</span>
                 </>
               ) : (
                 <>
                   Muito mais que um destino,
-                  <span className="block text-teal-400">uma experiência completa.</span>
+                  <span className="block text-teal-300">uma experiência completa.</span>
                 </>
               )}
             </h2>
-            <p className="text-sm sm:text-base text-slate-300 max-w-2xl mx-auto leading-relaxed">
+            <p className="text-sm sm:text-base text-slate-100/95 max-w-2xl mx-auto leading-relaxed drop-shadow-sm">
               {isEn
                 ? "Rota Além das Águas invites you to experience the most authentic side of Goiás. Connect with nature, savor our rich cuisine, and create unforgettable memories exploring Caldas Novas, Rio Quente, and Piracanjuba."
                 : "A Rota Além das Águas convida você a vivenciar o que há de mais autêntico em Goiás. Conecte-se com a natureza, delicie-se com a nossa rica culinária e crie memórias inesquecíveis explorando os encantos de Caldas Novas, Rio Quente e Piracanjuba."}
@@ -511,19 +508,19 @@ export default function HomeClient({ lang = "pt" }) {
           </div>
         </section>
 
-        {/* 6. BANNER ABAIXO DO COMO CHEGAR */}
-        <section className="relative bg-teal-950 text-white py-12 sm:py-14 overflow-hidden">
+        {/* 6. BANNER SUAVE ABAIXO DO COMO CHEGAR (VOOS DIÁRIOS) */}
+        <section className="relative bg-teal-900 text-white py-12 sm:py-14 overflow-hidden">
           {homeConfig.bannerVoosImg && (
             <img
               src={homeConfig.bannerVoosImg}
               alt=""
-              className="absolute inset-0 w-full h-full object-cover opacity-20"
+              className="absolute inset-0 w-full h-full object-cover opacity-50"
             />
           )}
-          <div className="absolute inset-0 bg-gradient-to-r from-teal-950/95 via-slate-900/85 to-teal-950/90" />
+          <div className="absolute inset-0 bg-gradient-to-r from-teal-950/80 via-teal-900/65 to-slate-900/70" />
 
           <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center gap-6">
-            <div className="w-16 h-16 rounded-full bg-white/10 border border-teal-400/30 flex items-center justify-center shrink-0">
+            <div className="w-16 h-16 rounded-full bg-white/15 backdrop-blur-sm border border-teal-300/40 flex items-center justify-center shrink-0">
               <Plane className="w-7 h-7 text-teal-300" />
             </div>
 
@@ -531,12 +528,12 @@ export default function HomeClient({ lang = "pt" }) {
               <span className="text-[11px] font-extrabold uppercase tracking-widest text-teal-300">
                 {isEn ? "DID YOU KNOW?" : "VOCÊ SABIA?"}
               </span>
-              <h3 className="text-2xl sm:text-3xl font-extrabold tracking-tight mt-0.5 mb-2">
+              <h3 className="text-2xl sm:text-3xl font-extrabold tracking-tight mt-0.5 mb-2 drop-shadow-sm">
                 {isEn
                   ? "Daily flights straight to paradise!"
                   : "Voos diários direto para o paraíso!"}
               </h3>
-              <p className="text-xs sm:text-sm text-teal-100/85 leading-relaxed max-w-2xl">
+              <p className="text-xs sm:text-sm text-white/90 leading-relaxed max-w-2xl">
                 {isEn
                   ? "Caldas Novas has a modern airport with regular flights, connecting you faster to our thermal waters. Land with comfort and convenience in the capital of hot springs."
                   : "Caldas Novas possui um aeroporto moderno com voos regulares, conectando você mais rápido às nossas águas termais. Desembarque com conforto e praticidade na capital das águas quentes."}
@@ -694,7 +691,7 @@ export default function HomeClient({ lang = "pt" }) {
         </section>
 
         {/* 9. SEÇÃO APOIO */}
-        <section className="bg-slate-50 pt-12 pb-14 border-t border-slate-200/60 relative">
+        <section className="bg-slate-50 pt-12 pb-14 border-t border-slate-200/60">
           <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-8">
               <h3 className="text-xs font-extrabold uppercase tracking-widest text-slate-400">
@@ -720,16 +717,6 @@ export default function HomeClient({ lang = "pt" }) {
               ))}
             </div>
           </div>
-
-          <div
-            className="h-2 w-full mt-12"
-            style={{
-              backgroundImage:
-                "radial-gradient(circle, #f59e0b 4px, transparent 5px), radial-gradient(circle, #0d9488 4px, transparent 5px), radial-gradient(circle, #0284c7 4px, transparent 5px)",
-              backgroundSize: "36px 8px",
-              backgroundPosition: "0 0, 12px 0, 24px 0"
-            }}
-          />
         </section>
       </main>
 
