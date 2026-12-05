@@ -2,9 +2,16 @@
 
 import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
-import { collection, getDocs, query, orderBy } from "firebase/firestore";
+import { collection, getDocs, doc, getDoc, query, orderBy } from "firebase/firestore";
 import { db } from "@/lib/firebase";
-import { DEFAULT_PARTNERS, DEFAULT_SLIDES } from "@/lib/defaultData";
+import {
+  DEFAULT_PARTNERS,
+  DEFAULT_SLIDES,
+  DEFAULT_HOME_CONFIG,
+  DEFAULT_AGENCIES,
+  DEFAULT_SPONSORS,
+  DEFAULT_SUPPORTERS
+} from "@/lib/defaultData";
 import { trackClick } from "@/lib/tracking";
 import HeroHeader from "./HeroHeader";
 import Footer from "./Footer";
@@ -14,11 +21,10 @@ import {
   MessageCircle,
   Play,
   Instagram,
-  ExternalLink,
-  Compass,
   Sparkles,
-  HeartHandshake,
-  Navigation,
+  Plane,
+  ClipboardCheck,
+  ArrowRight,
   X
 } from "lucide-react";
 
@@ -26,6 +32,11 @@ export default function HomeClient({ lang = "pt" }) {
   const isEn = lang === "en";
   const [slides, setSlides] = useState(DEFAULT_SLIDES);
   const [partners, setPartners] = useState(DEFAULT_PARTNERS);
+  const [homeConfig, setHomeConfig] = useState(DEFAULT_HOME_CONFIG);
+  const [agencies, setAgencies] = useState(DEFAULT_AGENCIES);
+  const [sponsors, setSponsors] = useState(DEFAULT_SPONSORS);
+  const [supporters, setSupporters] = useState(DEFAULT_SUPPORTERS);
+
   const [selectedCategory, setSelectedCategory] = useState("ALL");
   const [searchTerm, setSearchTerm] = useState("");
   const [videoModal, setVideoModal] = useState(null);
@@ -46,8 +57,23 @@ export default function HomeClient({ lang = "pt" }) {
         if (!partnersSnap.empty) {
           setPartners(partnersSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
         }
+
+        const cfgSnap = await getDoc(doc(db, "config", "home"));
+        if (cfgSnap.exists()) {
+          setHomeConfig((prev) => ({ ...prev, ...cfgSnap.data() }));
+        }
+
+        const agSnap = await getDocs(collection(db, "agencias"));
+        if (!agSnap.empty) {
+          setAgencies(agSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
+        }
+
+        const spSnap = await getDocs(collection(db, "patrocinadores"));
+        if (!spSnap.empty) {
+          setSponsors(spSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
+        }
       } catch {
-        // Mantém fallback padrão caso Firestore esteja vazio inicialmente
+        // Mantém fallback padrão
       }
     }
     loadContent();
@@ -87,56 +113,44 @@ export default function HomeClient({ lang = "pt" }) {
     });
   }, [activePartners, selectedCategory, searchTerm, isEn]);
 
+  const capitalRoutes = [
+    { city: "Goiânia", dist: "170 km", road: "BR 153 / GO 217 / 139 e GO 020" },
+    { city: "Brasília", dist: "310 km", road: "BR 040 / GO 010" },
+    { city: "Belo Horizonte", dist: "730 km", road: "BR 262 / BR 050" },
+    { city: "São Paulo", dist: "831 km", road: "BR 050" }
+  ];
+
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50">
+    <div className="min-h-screen flex flex-col bg-slate-50/70">
       <HeroHeader slides={slides} lang={lang} />
 
       <main className="flex-1">
-        {/* Seção Experiências Parceiras */}
-        <section id="experiencias" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
-          <div className="text-center max-w-3xl mx-auto mb-10">
-            <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-teal-100 text-teal-800 text-xs font-bold uppercase tracking-wider mb-3">
-              <Sparkles className="w-3.5 h-3.5" />
-              {isEn ? "Curated Experiences" : "Roteiro Oficial"}
-            </span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mb-3">
-              {isEn
-                ? "Unforgettable Experiences Along the Route"
-                : "Experiências Imperdíveis na Rota"}
-            </h2>
-            <p className="text-slate-600 text-base sm:text-lg">
-              {isEn
-                ? "Filter by category or search for flavors, culture, wellness, and attractions in Caldas Novas, Rio Quente, and Piracanjuba."
-                : "Filtre por categoria ou pesquise sabores, cultura, bem-estar e atrativos em Caldas Novas, Rio Quente e Piracanjuba."}
-            </p>
-          </div>
-
-          {/* Barra de Busca + Filtros Mobile-First */}
-          <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 mb-10">
-            <div className="relative flex-1 max-w-md">
-              <Search className="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+        {/* 1. SEÇÃO CARDS DE EXPERIÊNCIAS (3:2 CLEAN E SUTIL) */}
+        <section id="experiencias" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-8">
+          {/* Busca + Filtros Sutis */}
+          <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 mb-8">
+            <div className="relative flex-1 max-w-sm">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder={
-                  isEn
-                    ? "Search experience, city or flavor..."
-                    : "Buscar experiência, cidade ou sabor..."
+                  isEn ? "Search experience..." : "Buscar experiência..."
                 }
-                className="w-full pl-11 pr-4 py-3 rounded-2xl bg-white border border-slate-200 text-sm text-slate-800 shadow-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+                className="w-full pl-10 pr-4 py-2 rounded-full bg-white border border-slate-200/90 text-xs sm:text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500/40"
               />
             </div>
 
-            <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
               {categories.map((cat) => (
                 <button
                   key={cat}
                   onClick={() => setSelectedCategory(cat)}
-                  className={`px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition-all cursor-pointer ${
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
                     selectedCategory === cat
-                      ? "bg-teal-600 text-white shadow-md shadow-teal-600/25"
-                      : "bg-white text-slate-700 border border-slate-200 hover:border-teal-400"
+                      ? "bg-teal-600 text-white shadow-sm"
+                      : "bg-white text-slate-600 border border-slate-200/80 hover:border-teal-400"
                   }`}
                 >
                   {cat === "ALL" ? (isEn ? "All" : "Todas") : cat}
@@ -145,8 +159,8 @@ export default function HomeClient({ lang = "pt" }) {
             </div>
           </div>
 
-          {/* Grid de Cards das Experiências */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+          {/* Grid Clean 3 Colunas com Imagem 3:2 */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredPartners.map((item) => {
               const name = isEn ? item.nameEn || item.namePt : item.namePt;
               const category = isEn
@@ -162,12 +176,13 @@ export default function HomeClient({ lang = "pt" }) {
               return (
                 <article
                   key={item.id}
-                  className="group bg-white rounded-3xl overflow-hidden border border-slate-200/80 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col"
+                  className="group bg-white rounded-2xl overflow-hidden border border-slate-200/70 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col"
                 >
+                  {/* Imagem 3:2 compacta */}
                   <Link
                     href={detailHref}
                     onClick={() => trackClick(item.namePt, "Ver Detalhes")}
-                    className="relative aspect-[4/5] w-full overflow-hidden bg-slate-100 block"
+                    className="relative aspect-[3/2] w-full overflow-hidden bg-slate-100 block"
                   >
                     <img
                       src={item.image}
@@ -175,99 +190,81 @@ export default function HomeClient({ lang = "pt" }) {
                       loading="lazy"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/20" />
-
-                    <div className="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2">
-                      <span className="px-3 py-1 rounded-full bg-teal-950/80 backdrop-blur-md text-teal-200 text-xs font-bold">
-                        {category}
-                      </span>
-                      {item.city && (
-                        <span className="px-2.5 py-1 rounded-full bg-black/55 backdrop-blur-md text-white text-[11px] font-medium flex items-center gap-1">
-                          <MapPin className="w-3 h-3 text-teal-300" />
-                          {item.city}
-                        </span>
-                      )}
-                    </div>
-
-                    {item.video && (
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          e.stopPropagation();
-                          trackClick(item.namePt, "Video");
-                          setVideoModal({ title: name, url: item.video });
-                        }}
-                        aria-label={`Assistir vídeo ${name}`}
-                        className="absolute bottom-3.5 right-3.5 w-11 h-11 rounded-full bg-teal-500 hover:bg-teal-400 text-teal-950 flex items-center justify-center shadow-lg transition-transform hover:scale-110 cursor-pointer"
-                      >
-                        <Play className="w-5 h-5 fill-current ml-0.5" />
-                      </button>
-                    )}
+                    <span className="absolute top-3 right-3 px-3 py-1 rounded-full bg-white/95 text-slate-800 text-[10px] font-extrabold uppercase tracking-wider shadow-sm">
+                      {category}
+                    </span>
                   </Link>
 
-                  <div className="p-6 flex-1 flex flex-col justify-between">
+                  {/* Corpo Clean do Card */}
+                  <div className="p-5 flex-1 flex flex-col justify-between">
                     <div>
-                      <Link href={detailHref} onClick={() => trackClick(item.namePt, "Ver Detalhes")}>
-                        <h3 className="text-xl font-extrabold text-slate-900 group-hover:text-teal-700 transition-colors mb-2">
+                      <Link
+                        href={detailHref}
+                        onClick={() => trackClick(item.namePt, "Ver Detalhes")}
+                      >
+                        <h3 className="text-base sm:text-lg font-bold text-slate-900 group-hover:text-teal-700 transition-colors mb-1.5">
                           {name}
                         </h3>
                       </Link>
-                      <p className="text-sm text-slate-600 leading-relaxed line-clamp-3 mb-5">
+                      <p className="text-xs text-slate-500 leading-relaxed line-clamp-3 mb-5">
                         {shortDesc}
                       </p>
                     </div>
 
-                    <div className="space-y-2.5 pt-3 border-t border-slate-100">
-                      <div className="grid grid-cols-2 gap-2">
-                        {item.whatsapp && (
-                          <a
-                            href={item.whatsapp}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            onClick={() => trackClick(item.namePt, "WhatsApp", true)}
-                            className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-colors"
-                          >
-                            <MessageCircle className="w-4 h-4" />
-                            WhatsApp
-                          </a>
-                        )}
-                        <Link
-                          href={detailHref}
-                          onClick={() => trackClick(item.namePt, "Ver Detalhes")}
-                          className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-900 text-xs font-bold transition-colors"
+                    {/* Barra Inferior Sutil: Botão WhatsApp + 3 Ícones Redondos */}
+                    <div className="flex items-center gap-2 pt-2">
+                      {item.whatsapp && (
+                        <a
+                          href={item.whatsapp}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={() => trackClick(item.namePt, "WhatsApp", true)}
+                          className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold transition-colors"
                         >
-                          <ExternalLink className="w-3.5 h-3.5" />
-                          {isEn ? "Details" : "Conhecer"}
-                        </Link>
-                      </div>
+                          <MessageCircle className="w-4 h-4" />
+                          WhatsApp
+                        </a>
+                      )}
 
-                      <div className="flex items-center justify-between pt-1 text-xs text-slate-500">
-                        {item.maps && (
-                          <a
-                            href={item.maps}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            onClick={() => trackClick(item.namePt, "Como Chegar", true)}
-                            className="inline-flex items-center gap-1 hover:text-teal-700 font-medium"
-                          >
-                            <Navigation className="w-3.5 h-3.5" />
-                            {isEn ? "Directions" : "Como chegar"}
-                          </a>
-                        )}
-                        {item.instagram && item.instagram !== "https://www.instagram.com/" && (
-                          <a
-                            href={item.instagram}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            onClick={() => trackClick(item.namePt, "Instagram")}
-                            className="inline-flex items-center gap-1 hover:text-pink-600 font-medium"
-                          >
-                            <Instagram className="w-3.5 h-3.5" />
-                            Instagram
-                          </a>
-                        )}
-                      </div>
+                      {item.video && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            trackClick(item.namePt, "Video");
+                            setVideoModal({ title: name, url: item.video });
+                          }}
+                          title="Assistir Vídeo"
+                          className="w-9 h-9 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-500 border border-rose-100 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                        >
+                          <Play className="w-4 h-4 fill-current" />
+                        </button>
+                      )}
+
+                      {item.maps && (
+                        <a
+                          href={item.maps}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={() => trackClick(item.namePt, "Como Chegar", true)}
+                          title="Como Chegar"
+                          className="w-9 h-9 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-600 border border-sky-100 flex items-center justify-center transition-colors shrink-0"
+                        >
+                          <MapPin className="w-4 h-4" />
+                        </a>
+                      )}
+
+                      {item.instagram && item.instagram !== "https://www.instagram.com/" && (
+                        <a
+                          href={item.instagram}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={() => trackClick(item.namePt, "Instagram")}
+                          title="Instagram"
+                          className="w-9 h-9 rounded-xl bg-slate-50 hover:bg-pink-50 text-slate-600 hover:text-pink-600 border border-slate-200/80 flex items-center justify-center transition-colors shrink-0"
+                        >
+                          <Instagram className="w-4 h-4" />
+                        </a>
+                      )}
                     </div>
                   </div>
                 </article>
@@ -276,95 +273,455 @@ export default function HomeClient({ lang = "pt" }) {
           </div>
         </section>
 
-        {/* Seção Nossa Essência */}
-        <section id="nossa-essencia" className="bg-teal-950 text-white py-16 sm:py-20">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-              <div className="bg-white/5 border border-white/10 rounded-3xl p-7 backdrop-blur-sm">
-                <div className="w-12 h-12 rounded-2xl bg-teal-500/20 text-teal-300 flex items-center justify-center mb-4">
-                  <Compass className="w-6 h-6" />
-                </div>
-                <h3 className="text-xl font-extrabold mb-2">
-                  {isEn ? "Beyond the Thermal Waters" : "Além das Águas Termais"}
-                </h3>
-                <p className="text-sm text-teal-100/85 leading-relaxed">
-                  {isEn
-                    ? "We reveal the cultural, gastronomic, and natural treasures that make Southern Goiás a complete destination all year round."
-                    : "Revelamos os tesouros culturais, gastronômicos e naturais que tornam o Sul de Goiás um destino completo o ano inteiro."}
-                </p>
+        {/* 2. SEÇÃO DOS BANNERS (NOVAS ADESÕES + CATÁLOGO DE EXPERIÊNCIAS) */}
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-4">
+          {/* Banner 1: Novas Adesões */}
+          {homeConfig.bannerAdesoesImg ? (
+            <a
+              href={homeConfig.bannerAdesoesLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="block rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-shadow"
+            >
+              <img
+                src={homeConfig.bannerAdesoesImg}
+                alt="Novas Adesões - Rota Além das Águas"
+                className="w-full h-auto object-cover"
+              />
+            </a>
+          ) : (
+            <div className="relative overflow-hidden rounded-2xl bg-white border border-slate-200/80 px-6 sm:px-12 py-6 shadow-sm flex flex-col md:flex-row items-center justify-between gap-6">
+              <div className="flex items-center gap-4">
+                <img
+                  src="https://rotaalemdasaguas.com.br/wp-content/uploads/2026/06/LOGO-OFICIAL-ROTA_BCO.fw_.png"
+                  alt="Rota Além das Águas"
+                  className="h-14 w-auto object-contain bg-teal-950 p-2 rounded-xl"
+                />
               </div>
 
-              <div className="bg-white/5 border border-white/10 rounded-3xl p-7 backdrop-blur-sm">
-                <div className="w-12 h-12 rounded-2xl bg-teal-500/20 text-teal-300 flex items-center justify-center mb-4">
-                  <HeartHandshake className="w-6 h-6" />
-                </div>
-                <h3 className="text-xl font-extrabold mb-2">
-                  {isEn ? "Local Artisans & Tradition" : "Tradição e Hospitalidade"}
-                </h3>
-                <p className="text-sm text-teal-100/85 leading-relaxed">
-                  {isEn
-                    ? "Every partner on the route is selected for authenticity, family history, and genuine Goianian hospitality."
-                    : "Cada empreendimento da rota é selecionado pela autenticidade, história familiar e hospitalidade genuinamente goiana."}
+              <div className="text-center">
+                <p className="text-2xl sm:text-3xl font-black tracking-tight text-blue-900 leading-none">
+                  NOVAS
                 </p>
+                <p className="text-2xl sm:text-3xl font-black tracking-tight text-orange-500 leading-tight">
+                  ADESÕES
+                </p>
+                <div className="w-24 h-0.5 bg-teal-400/50 mx-auto mt-1.5 rounded-full" />
               </div>
 
-              <div className="bg-white/5 border border-white/10 rounded-3xl p-7 backdrop-blur-sm">
-                <div className="w-12 h-12 rounded-2xl bg-teal-500/20 text-teal-300 flex items-center justify-center mb-4">
-                  <Sparkles className="w-6 h-6" />
+              <div className="flex flex-col sm:flex-row items-center gap-4">
+                <div className="flex items-center gap-2.5 text-left">
+                  <div className="w-10 h-10 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0">
+                    <ClipboardCheck className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <p className="text-xs font-bold text-emerald-600">
+                      {isEn ? "Important guidelines" : "Orientações importantes"}
+                    </p>
+                    <p className="text-[11px] text-slate-500">Rota Além das Águas</p>
+                  </div>
                 </div>
-                <h3 className="text-xl font-extrabold mb-2">
-                  {isEn ? "Direct Connection" : "Conexão Direta sem Intermediários"}
-                </h3>
-                <p className="text-sm text-teal-100/85 leading-relaxed">
-                  {isEn
-                    ? "Talk directly with each venue via WhatsApp, check routes on Google Maps, and build your personalized itinerary."
-                    : "Fale diretamente com cada estabelecimento pelo WhatsApp, trace rotas no mapa e monte seu roteiro personalizado."}
-                </p>
+                <a
+                  href={homeConfig.bannerAdesoesLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-6 py-2.5 rounded-full bg-blue-900 hover:bg-blue-800 text-white text-xs font-extrabold uppercase tracking-wider transition-colors"
+                >
+                  {isEn ? "Register ›" : "Cadastre-se ›"}
+                </a>
+              </div>
+            </div>
+          )}
+
+          {/* Banner 2: Catálogo de Experiências */}
+          {homeConfig.bannerCatalogoImg ? (
+            <Link
+              href={homeConfig.bannerCatalogoLink || "/rota-catalogo-experiencias"}
+              className="block rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-shadow"
+            >
+              <img
+                src={homeConfig.bannerCatalogoImg}
+                alt="Catálogo de Experiências"
+                className="w-full h-auto object-cover"
+              />
+            </Link>
+          ) : (
+            <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-sky-700 via-blue-600 to-cyan-600 px-6 sm:px-12 py-7 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-6 text-white">
+              <div className="flex items-center gap-5">
+                <div className="hidden sm:grid grid-cols-2 gap-1 w-12 h-16 shrink-0 opacity-90">
+                  <span className="rounded-full bg-cyan-300" />
+                  <span className="rounded-tl-full bg-emerald-400" />
+                  <span className="rounded-t-full bg-orange-400" />
+                  <span className="rounded-full bg-sky-300" />
+                </div>
+                <div>
+                  <span className="block text-[11px] font-bold tracking-[0.2em] uppercase text-sky-100">
+                    {isEn ? "EXPERIENCE CATALOG" : "CATÁLOGO DE"}
+                  </span>
+                  <h3 className="text-2xl sm:text-3xl font-black tracking-tight leading-tight">
+                    {isEn ? "ROTA ALÉM DAS ÁGUAS" : "EXPERIÊNCIAS"}
+                  </h3>
+                  <span className="block text-xs font-semibold tracking-[0.18em] uppercase text-sky-100 mt-0.5">
+                    {isEn ? "OFFICIAL GUIDE" : "ROTA ALÉM DAS ÁGUAS"}
+                  </span>
+                </div>
+              </div>
+
+              <Link
+                href={homeConfig.bannerCatalogoLink || "/rota-catalogo-experiencias"}
+                className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-white hover:bg-sky-50 text-blue-800 text-xs font-extrabold uppercase tracking-wider shadow transition-all"
+              >
+                {isEn ? "Explore" : "Conhecer"}
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+          )}
+        </section>
+
+        {/* 3. SEÇÃO DO VÍDEO HORIZONTAL */}
+        <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-14 text-center">
+          <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-teal-50 border border-teal-200/80 text-teal-700 text-[11px] font-extrabold uppercase tracking-wider mb-3">
+            <Play className="w-3 h-3 fill-current" />
+            {isEn ? "PRESS PLAY" : "DÊ O PLAY"}
+          </span>
+
+          <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mb-3">
+            {isEn ? (
+              <>
+                Feel the Energy of <span className="text-teal-600">Our Region</span>
+              </>
+            ) : (
+              <>
+                Sinta a Energia da <span className="text-teal-600">Nossa Região</span>
+              </>
+            )}
+          </h2>
+
+          <p className="text-slate-500 text-sm sm:text-base max-w-xl mx-auto mb-8">
+            {isEn
+              ? "Get ready to live unforgettable moments. Watch the video and feel a bit of what awaits you at Rota Além das Águas."
+              : "Prepare-se para viver momentos inesquecíveis. Assista ao vídeo e sinta um pouco do que espera por você na Rota Além das Águas."}
+          </p>
+
+          <div className="aspect-video w-full rounded-3xl overflow-hidden bg-slate-950 shadow-xl border-4 border-white">
+            <video
+              src={homeConfig.promoVideoUrl}
+              poster={homeConfig.promoVideoPoster}
+              controls
+              playsInline
+              preload="metadata"
+              className="w-full h-full object-cover"
+            />
+          </div>
+        </section>
+
+        {/* 4. BANNER ESCURO ABAIXO DO VÍDEO */}
+        <section className="relative bg-slate-900 text-white py-16 sm:py-20 overflow-hidden">
+          {homeConfig.bannerDestinoImg && (
+            <img
+              src={homeConfig.bannerDestinoImg}
+              alt=""
+              className="absolute inset-0 w-full h-full object-cover opacity-20"
+            />
+          )}
+          <div className="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-teal-950/85 to-slate-950/90" />
+
+          <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 text-center">
+            <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight mb-4">
+              {isEn ? (
+                <>
+                  Much more than a destination,
+                  <span className="block text-teal-400">a complete experience.</span>
+                </>
+              ) : (
+                <>
+                  Muito mais que um destino,
+                  <span className="block text-teal-400">uma experiência completa.</span>
+                </>
+              )}
+            </h2>
+            <p className="text-sm sm:text-base text-slate-300 max-w-2xl mx-auto leading-relaxed">
+              {isEn
+                ? "Rota Além das Águas invites you to experience the most authentic side of Goiás. Connect with nature, savor our rich cuisine, and create unforgettable memories exploring Caldas Novas, Rio Quente, and Piracanjuba."
+                : "A Rota Além das Águas convida você a vivenciar o que há de mais autêntico em Goiás. Conecte-se com a natureza, delicie-se com a nossa rica culinária e crie memórias inesquecíveis explorando os encantos de Caldas Novas, Rio Quente e Piracanjuba."}
+            </p>
+          </div>
+        </section>
+
+        {/* 5. SEÇÃO COMO CHEGAR (CAPITAIS À ESQUERDA + MAPA ILUSTRADO À DIREITA) */}
+        <section id="como-chegar" className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+          <div className="text-center max-w-xl mx-auto mb-12">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-2">
+              {isEn ? (
+                <>
+                  How to <span className="text-teal-600">Get Here</span>
+                </>
+              ) : (
+                <>
+                  Como <span className="text-teal-600">Chegar</span>
+                </>
+              )}
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-500">
+              {isEn
+                ? "Plan your trip and discover the best routes and distances from major capitals."
+                : "Planeje sua viagem e descubra as melhores rotas e distâncias para chegar à nossa região a partir das principais capitais."}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+            {/* Timeline de Capitais */}
+            <div className="md:col-span-5 space-y-6 relative pl-6 border-l-2 border-teal-200 ml-3">
+              {capitalRoutes.map((route) => (
+                <div key={route.city} className="relative">
+                  <span className="w-5 h-5 rounded-full bg-white border-4 border-teal-500 absolute -left-[35px] top-0.5 shadow-sm" />
+                  <h3 className="text-base font-extrabold text-slate-900">
+                    {route.city}
+                  </h3>
+                  <p className="text-xs font-bold text-teal-600 flex items-center gap-1 mt-0.5">
+                    <MapPin className="w-3.5 h-3.5" />
+                    {route.dist}
+                  </p>
+                  <p className="text-[11px] text-slate-400 mt-0.5">{route.road}</p>
+                </div>
+              ))}
+            </div>
+
+            {/* Mapa Ilustrado */}
+            <div className="md:col-span-7">
+              <div className="bg-white rounded-3xl p-3 border border-slate-200/80 shadow-md">
+                <img
+                  src={homeConfig.mapaComoChegarImg}
+                  alt="Mapa Como Chegar em Caldas Novas, Rio Quente e Piracanjuba"
+                  className="w-full h-auto rounded-2xl object-contain"
+                />
               </div>
             </div>
           </div>
         </section>
 
-        {/* Seção Como Chegar */}
-        <section id="como-chegar" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-          <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-10 shadow-sm grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
-            <div className="space-y-4">
-              <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-100 text-teal-800 text-xs font-bold uppercase">
-                <MapPin className="w-3.5 h-3.5" />
-                {isEn ? "Strategic Location" : "Localização Estratégica"}
-              </span>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
-                {isEn
-                  ? "How to Get to Rota Além das Águas"
-                  : "Como Chegar à Rota Além das Águas"}
-              </h2>
-              <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
-                {isEn
-                  ? "Located in Southern Goiás, between Goiânia (170 km) and Brasília (300 km), with direct flight access via Caldas Novas Airport (CLV) and paved highways."
-                  : "Localizada no Sul de Goiás, a 170 km de Goiânia e 300 km de Brasília, com acesso aéreo pelo Aeroporto de Caldas Novas (CLV) e rodovias duplicadas."}
-              </p>
-              <div className="flex flex-wrap gap-3 pt-2">
-                <a
-                  href="https://www.google.com/maps/search/?api=1&query=Caldas+Novas+Goias"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-sm font-bold transition-colors"
-                >
-                  <Navigation className="w-4 h-4" />
-                  {isEn ? "Open in Google Maps" : "Abrir no Google Maps"}
-                </a>
-              </div>
+        {/* 6. BANNER ABAIXO DO COMO CHEGAR (VOOS DIÁRIOS) */}
+        <section className="relative bg-teal-950 text-white py-12 sm:py-14 overflow-hidden">
+          {homeConfig.bannerVoosImg && (
+            <img
+              src={homeConfig.bannerVoosImg}
+              alt=""
+              className="absolute inset-0 w-full h-full object-cover opacity-20"
+            />
+          )}
+          <div className="absolute inset-0 bg-gradient-to-r from-teal-950/95 via-slate-900/85 to-teal-950/90" />
+
+          <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center gap-6">
+            <div className="w-16 h-16 rounded-full bg-white/10 border border-teal-400/30 flex items-center justify-center shrink-0">
+              <Plane className="w-7 h-7 text-teal-300" />
             </div>
 
-            <div className="rounded-2xl overflow-hidden border border-slate-200 h-72 sm:h-80">
-              <iframe
-                title="Mapa Caldas Novas, Rio Quente e Piracanjuba"
-                src="https://www.google.com/maps?q=Caldas+Novas,+GO&output=embed"
-                className="w-full h-full border-0"
-                loading="lazy"
-              />
+            <div className="text-center sm:text-left">
+              <span className="text-[11px] font-extrabold uppercase tracking-widest text-teal-300">
+                {isEn ? "DID YOU KNOW?" : "VOCÊ SABIA?"}
+              </span>
+              <h3 className="text-2xl sm:text-3xl font-extrabold tracking-tight mt-0.5 mb-2">
+                {isEn
+                  ? "Daily flights straight to paradise!"
+                  : "Voos diários direto para o paraíso!"}
+              </h3>
+              <p className="text-xs sm:text-sm text-teal-100/85 leading-relaxed max-w-2xl">
+                {isEn
+                  ? "Caldas Novas has a modern airport with regular flights, connecting you faster to our thermal waters. Land with comfort and convenience in the capital of hot springs."
+                  : "Caldas Novas possui um aeroporto moderno com voos regulares, conectando você mais rápido às nossas águas termais. Desembarque com conforto e praticidade na capital das águas quentes."}
+              </p>
             </div>
           </div>
+        </section>
+
+        {/* 7. SEÇÃO NOSSA ESSÊNCIA */}
+        <section id="nossa-essencia" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            <div className="lg:col-span-6 space-y-4">
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-teal-50 border border-teal-200/80 text-teal-700 text-[11px] font-extrabold uppercase tracking-wider">
+                <Sparkles className="w-3.5 h-3.5" />
+                {isEn ? "OUR ESSENCE" : "NOSSA ESSÊNCIA"}
+              </span>
+
+              <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-900 leading-tight">
+                {isEn ? (
+                  <>
+                    Discover the <span className="text-teal-600">True Soul</span> of Southern Goiás
+                  </>
+                ) : (
+                  <>
+                    Descubra a <span className="text-teal-600">Verdadeira Alma</span> do Sul de Goiás
+                  </>
+                )}
+              </h2>
+
+              <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+                {isEn
+                  ? "Rota Além das Águas is an invitation to go far beyond the famous thermal pools. Connecting the charming destinations of Caldas Novas, Piracanjuba, and Rio Quente, we offer a deep journey through the culture, nature, and gastronomy of our region."
+                  : "A Rota Além das Águas é um convite para ir muito além das famosas piscinas termais. Conectando os destinos encantadores de Caldas Novas, Piracanjuba e Rio Quente, oferecemos uma jornada profunda pela cultura, naturezas e gastronomia da nossa região."}
+              </p>
+
+              <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+                {isEn
+                  ? "Our route unites passionate entrepreneurs, welcoming rural properties, and untouched natural beauty. Each stop turns a simple tour into true local immersion for you and your family."
+                  : "Nossa rota une empreendedores apaixonados, propriedades rurais acolhedoras e belezas naturais intocadas. Cada parada transforma um simples passeio em uma verdadeira imersão local, criando o mais puro turismo de experiência para você e sua família."}
+              </p>
+            </div>
+
+            <div className="lg:col-span-6">
+              <div className="aspect-[3/2] rounded-3xl overflow-hidden shadow-lg border border-slate-200/80">
+                <img
+                  src={homeConfig.essenciaImg}
+                  alt="Nossa Essência - Rota Além das Águas"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 8. SEÇÃO PARCERIA E ANÚNCIOS (AGÊNCIAS PARCEIRAS + PATROCÍNIO OFICIAL) */}
+        <section className="bg-white border-t border-slate-200/70 py-14">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            {/* Agências Parceiras */}
+            <div className="text-center mb-8">
+              <h3 className="text-xs font-extrabold uppercase tracking-widest text-teal-600">
+                {isEn ? "PARTNER AGENCIES" : "AGÊNCIAS PARCEIRAS"}
+              </h3>
+              <div className="w-8 h-0.5 bg-teal-500 mx-auto mt-1.5 rounded-full" />
+            </div>
+
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-5 mb-14">
+              {agencies.map((ag) => (
+                <div
+                  key={ag.id}
+                  className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm flex flex-col items-center justify-between gap-4"
+                >
+                  <div className="aspect-[3/2] w-full rounded-xl overflow-hidden bg-slate-50 flex items-center justify-center">
+                    <img
+                      src={ag.logo}
+                      alt={ag.name}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <div className="flex items-center gap-2.5">
+                    {ag.whatsapp && (
+                      <a
+                        href={ag.whatsapp}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() => trackClick(ag.name, "Agencia WhatsApp", true)}
+                        className="w-8 h-8 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-600 flex items-center justify-center transition-colors"
+                      >
+                        <MessageCircle className="w-4 h-4" />
+                      </a>
+                    )}
+                    {ag.instagram && (
+                      <a
+                        href={ag.instagram}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() => trackClick(ag.name, "Agencia Instagram")}
+                        className="w-8 h-8 rounded-full bg-pink-50 hover:bg-pink-100 text-pink-600 flex items-center justify-center transition-colors"
+                      >
+                        <Instagram className="w-4 h-4" />
+                      </a>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Patrocínio Oficial */}
+            <div className="text-center mb-8 pt-6 border-t border-slate-100">
+              <h3 className="text-xs font-extrabold uppercase tracking-widest text-slate-400">
+                {isEn ? "OFFICIAL SPONSORSHIP" : "PATROCÍNIO OFICIAL"}
+              </h3>
+              <div className="w-8 h-0.5 bg-teal-500 mx-auto mt-1.5 rounded-full" />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 max-w-4xl mx-auto mb-8">
+              {sponsors.map((sp) => (
+                <a
+                  key={sp.id}
+                  href={sp.link || homeConfig.anuncieWhatsApp}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="aspect-[16/9] rounded-2xl bg-white border border-slate-200/90 shadow-sm hover:shadow-md transition-all overflow-hidden flex flex-col items-center justify-center p-4 text-center relative"
+                >
+                  {sp.image ? (
+                    <img
+                      src={sp.image}
+                      alt={sp.title}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <>
+                      <p className="text-sm font-black tracking-tight">
+                        <span className="text-blue-900">ANUNCIE </span>
+                        <span className="text-orange-500">AQUI</span>
+                      </p>
+                      <p className="text-[10px] text-slate-500 mt-1 max-w-[180px]">
+                        Sua marca pode estar neste espaço! Alcance milhares de turistas na região.
+                      </p>
+                    </>
+                  )}
+                </a>
+              ))}
+            </div>
+
+            <div className="text-center">
+              <a
+                href={homeConfig.anuncieWhatsApp}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-extrabold shadow-sm transition-colors"
+              >
+                <MessageCircle className="w-4 h-4" />
+                {isEn ? "Advertise Here" : "Anuncie Aqui"}
+              </a>
+            </div>
+          </div>
+        </section>
+
+        {/* 9. SEÇÃO APOIO */}
+        <section className="bg-slate-50 pt-12 pb-14 border-t border-slate-200/60 relative">
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center mb-8">
+              <h3 className="text-xs font-extrabold uppercase tracking-widest text-slate-400">
+                {isEn ? "INSTITUTIONAL SUPPORT" : "APOIO"}
+              </h3>
+              <div className="w-8 h-0.5 bg-teal-500 mx-auto mt-1.5 rounded-full" />
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-5">
+              {supporters.map((sup) => (
+                <div key={sup.id} className="flex flex-col items-center text-center">
+                  <div className="w-32 h-32 sm:w-36 sm:h-36 rounded-3xl bg-white border border-slate-200/80 shadow-sm p-4 flex items-center justify-center mb-3">
+                    <img
+                      src={sup.logo}
+                      alt={sup.name}
+                      className="max-h-full max-w-full object-contain"
+                    />
+                  </div>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 max-w-[140px]">
+                    {sup.name}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Linha Decorativa Pontilhada Colorida */}
+          <div
+            className="h-2 w-full mt-12"
+            style={{
+              backgroundImage:
+                "radial-gradient(circle, #f59e0b 4px, transparent 5px), radial-gradient(circle, #0d9488 4px, transparent 5px), radial-gradient(circle, #0284c7 4px, transparent 5px)",
+              backgroundSize: "36px 8px",
+              backgroundPosition: "0 0, 12px 0, 24px 0"
+            }}
+          />
         </section>
       </main>
 
