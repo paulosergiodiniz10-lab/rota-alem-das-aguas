@@ -28,6 +28,15 @@ import {
   X
 } from "lucide-react";
 
+function shuffleArray(list) {
+  const arr = [...list];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
 export default function HomeClient({ lang = "pt" }) {
   const isEn = lang === "en";
   const [slides, setSlides] = useState(DEFAULT_SLIDES);
@@ -42,6 +51,9 @@ export default function HomeClient({ lang = "pt" }) {
   const [videoModal, setVideoModal] = useState(null);
 
   useEffect(() => {
+    // Embaralha imediatamente no cliente a cada acesso
+    setPartners((prev) => shuffleArray(prev));
+
     async function loadContent() {
       try {
         const slidesSnap = await getDocs(
@@ -51,11 +63,10 @@ export default function HomeClient({ lang = "pt" }) {
           setSlides(slidesSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
         }
 
-        const partnersSnap = await getDocs(
-          query(collection(db, "experiencias"), orderBy("order", "asc"))
-        );
+        const partnersSnap = await getDocs(collection(db, "experiencias"));
         if (!partnersSnap.empty) {
-          setPartners(partnersSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
+          const loaded = partnersSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          setPartners(shuffleArray(loaded));
         }
 
         const cfgSnap = await getDoc(doc(db, "config", "home"));
@@ -65,7 +76,7 @@ export default function HomeClient({ lang = "pt" }) {
 
         const agSnap = await getDocs(collection(db, "agencias"));
         if (!agSnap.empty) {
-          setAgencies(agSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
+          setAgencies(shuffleArray(agSnap.docs.map((d) => ({ id: d.id, ...d.data() }))));
         }
 
         const spSnap = await getDocs(collection(db, "patrocinadores"));
@@ -73,7 +84,7 @@ export default function HomeClient({ lang = "pt" }) {
           setSponsors(spSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
         }
       } catch {
-        // Mantém fallback padrão
+        // Mantém fallback embaralhado
       }
     }
     loadContent();
@@ -131,7 +142,7 @@ export default function HomeClient({ lang = "pt" }) {
       <HeroHeader slides={slides} lang={lang} />
 
       <main className="flex-1">
-        {/* 1. SEÇÃO CARDS DE EXPERIÊNCIAS (3:2 LEVE E CLEAN) */}
+        {/* 1. SEÇÃO CARDS DE EXPERIÊNCIAS (ORDEM ALEATÓRIA A CADA ACESSO) */}
         <section id="experiencias" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-8">
           <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 mb-8">
             <div className="relative flex-1 max-w-sm">
@@ -350,7 +361,6 @@ export default function HomeClient({ lang = "pt" }) {
             </div>
           )}
 
-          {/* Banner Catálogo de Experiências -> Abre o Book Ilustrado */}
           {homeConfig.bannerCatalogoImg ? (
             <Link
               href={bookHref}
