@@ -38,30 +38,37 @@ export const DEFAULT_SLIDES = [
 ];
 
 export const DEFAULT_HOME_CONFIG = {
-  // Banners abaixo dos cards (Proporção 3:1 ou 4:1 - 1400x320px)
   bannerAdesoesImg: "",
   bannerAdesoesLink: "https://wa.me/5564993029190?text=Ol%C3%A1!%20Quero%20cadastrar%20minha%20empresa%20na%20Rota%20Al%C3%A9m%20das%20%C3%81guas.",
   bannerCatalogoImg: "",
   bannerCatalogoLink: "/rota-catalogo-experiencias",
-
-  // Seção Vídeo Horizontal (16:9 - 1920x1080px)
   promoVideoUrl: "https://ldsite.com.br/wp-content/uploads/2026/05/rota-piratas.mp4",
   promoVideoPoster: "https://ldsite.com.br/wp-content/uploads/2026/05/lago-corumba.png",
-
-  // Banner Escuro Abaixo do Vídeo (3:1 - 1920x640px)
   bannerDestinoImg: "https://ldsite.com.br/wp-content/uploads/2026/05/lago-corumba.png",
-
-  // Mapa Ilustrado Como Chegar (4:3 ou 1:1 - 1000x850px)
   mapaComoChegarImg: "https://rotaalemdasaguas.com.br/wp-content/uploads/2026/06/mapa-como-chegar.png",
-
-  // Banner Aeroporto Abaixo do Como Chegar (3:1 - 1920x640px)
   bannerVoosImg: "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&q=80&w=1800",
-
-  // Imagem Seção Nossa Essência (3:2 - 1200x800px)
   essenciaImg: "https://ldsite.com.br/wp-content/uploads/2026/05/ChatGPT-Image-20-de-mai.-de-2026-11_17_29.png",
-
-  // Link botão Anuncie Aqui
   anuncieWhatsApp: "https://wa.me/5564993029190?text=Ol%C3%A1!%20Tenho%20interesse%20em%20anunciar%20na%20Rota%20Al%C3%A9m%20das%20%C3%81guas."
+};
+
+export const DEFAULT_FOOTER_CONFIG = {
+  descPt:
+    "Conectando experiências autênticas de gastronomia, cultura, bem-estar e natureza em Caldas Novas, Rio Quente e Piracanjuba, Goiás.",
+  descEn:
+    "Connecting authentic experiences in gastronomy, culture, wellness, and nature across Caldas Novas, Rio Quente, and Piracanjuba in Goiás.",
+  citiesText: "Caldas Novas • Rio Quente • Piracanjuba — GO",
+  socialTitlePt: "Canal Oficial",
+  socialTitleEn: "Official Channel",
+  socialDescPt:
+    "Acompanhe novidades, roteiros e eventos da região pelo nosso Instagram oficial.",
+  socialDescEn:
+    "Follow our updates, itineraries, and regional events on Instagram.",
+  instagramHandle: "@rotaalemdasaguas",
+  instagramUrl: "https://www.instagram.com/rotaalemdasaguas/",
+  copyrightPt: "Rota Além das Águas. Todos os direitos reservados.",
+  copyrightEn: "Rota Além das Águas. All rights reserved.",
+  devName: "LDSITE",
+  devUrl: "https://ldsite.com.br"
 };
 
 export const DEFAULT_AGENCIES = [
