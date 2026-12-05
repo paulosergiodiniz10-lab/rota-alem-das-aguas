@@ -25,6 +25,7 @@ import {
   Plane,
   ClipboardCheck,
   ArrowRight,
+  Info,
   X
 } from "lucide-react";
 
@@ -35,7 +36,7 @@ export default function HomeClient({ lang = "pt" }) {
   const [homeConfig, setHomeConfig] = useState(DEFAULT_HOME_CONFIG);
   const [agencies, setAgencies] = useState(DEFAULT_AGENCIES);
   const [sponsors, setSponsors] = useState(DEFAULT_SPONSORS);
-  const [supporters, setSupporters] = useState(DEFAULT_SUPPORTERS);
+  const [supporters] = useState(DEFAULT_SUPPORTERS);
 
   const [selectedCategory, setSelectedCategory] = useState("ALL");
   const [searchTerm, setSearchTerm] = useState("");
@@ -127,7 +128,6 @@ export default function HomeClient({ lang = "pt" }) {
       <main className="flex-1">
         {/* 1. SEÇÃO CARDS DE EXPERIÊNCIAS (3:2 CLEAN E SUTIL) */}
         <section id="experiencias" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-8">
-          {/* Busca + Filtros Sutis */}
           <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 mb-8">
             <div className="relative flex-1 max-w-sm">
               <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -135,9 +135,7 @@ export default function HomeClient({ lang = "pt" }) {
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder={
-                  isEn ? "Search experience..." : "Buscar experiência..."
-                }
+                placeholder={isEn ? "Search experience..." : "Buscar experiência..."}
                 className="w-full pl-10 pr-4 py-2 rounded-full bg-white border border-slate-200/90 text-xs sm:text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500/40"
               />
             </div>
@@ -159,7 +157,6 @@ export default function HomeClient({ lang = "pt" }) {
             </div>
           </div>
 
-          {/* Grid Clean 3 Colunas com Imagem 3:2 */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredPartners.map((item) => {
               const name = isEn ? item.nameEn || item.namePt : item.namePt;
@@ -178,10 +175,9 @@ export default function HomeClient({ lang = "pt" }) {
                   key={item.id}
                   className="group bg-white rounded-2xl overflow-hidden border border-slate-200/70 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col"
                 >
-                  {/* Imagem 3:2 compacta */}
                   <Link
                     href={detailHref}
-                    onClick={() => trackClick(item.namePt, "Ver Detalhes")}
+                    onClick={() => trackClick(item.namePt, "Saiba Mais")}
                     className="relative aspect-[3/2] w-full overflow-hidden bg-slate-100 block"
                   >
                     <img
@@ -195,12 +191,11 @@ export default function HomeClient({ lang = "pt" }) {
                     </span>
                   </Link>
 
-                  {/* Corpo Clean do Card */}
                   <div className="p-5 flex-1 flex flex-col justify-between">
                     <div>
                       <Link
                         href={detailHref}
-                        onClick={() => trackClick(item.namePt, "Ver Detalhes")}
+                        onClick={() => trackClick(item.namePt, "Saiba Mais")}
                       >
                         <h3 className="text-base sm:text-lg font-bold text-slate-900 group-hover:text-teal-700 transition-colors mb-1.5">
                           {name}
@@ -211,20 +206,29 @@ export default function HomeClient({ lang = "pt" }) {
                       </p>
                     </div>
 
-                    {/* Barra Inferior Sutil: Botão WhatsApp + 3 Ícones Redondos */}
-                    <div className="flex items-center gap-2 pt-2">
+                    {/* Barra Dividida: Zap + Saiba Mais + Ícones */}
+                    <div className="flex items-center gap-1.5 pt-2">
                       {item.whatsapp && (
                         <a
                           href={item.whatsapp}
                           target="_blank"
                           rel="noopener noreferrer"
                           onClick={() => trackClick(item.namePt, "WhatsApp", true)}
-                          className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold transition-colors"
+                          className="flex-1 inline-flex items-center justify-center gap-1 py-2.5 px-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold transition-colors"
                         >
-                          <MessageCircle className="w-4 h-4" />
-                          WhatsApp
+                          <MessageCircle className="w-3.5 h-3.5 shrink-0" />
+                          Zap
                         </a>
                       )}
+
+                      <Link
+                        href={detailHref}
+                        onClick={() => trackClick(item.namePt, "Saiba Mais")}
+                        className="flex-1 inline-flex items-center justify-center gap-1 py-2.5 px-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition-colors whitespace-nowrap"
+                      >
+                        <Info className="w-3.5 h-3.5 shrink-0" />
+                        {isEn ? "More" : "Saiba Mais"}
+                      </Link>
 
                       {item.video && (
                         <button
@@ -233,10 +237,10 @@ export default function HomeClient({ lang = "pt" }) {
                             trackClick(item.namePt, "Video");
                             setVideoModal({ title: name, url: item.video });
                           }}
-                          title="Assistir Vídeo"
-                          className="w-9 h-9 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-500 border border-rose-100 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                          title={isEn ? "Watch Video" : "Assistir Vídeo"}
+                          className="w-8 h-9 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-500 border border-rose-100 flex items-center justify-center transition-colors cursor-pointer shrink-0"
                         >
-                          <Play className="w-4 h-4 fill-current" />
+                          <Play className="w-3.5 h-3.5 fill-current" />
                         </button>
                       )}
 
@@ -246,10 +250,10 @@ export default function HomeClient({ lang = "pt" }) {
                           target="_blank"
                           rel="noopener noreferrer"
                           onClick={() => trackClick(item.namePt, "Como Chegar", true)}
-                          title="Como Chegar"
-                          className="w-9 h-9 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-600 border border-sky-100 flex items-center justify-center transition-colors shrink-0"
+                          title={isEn ? "Directions" : "Como Chegar"}
+                          className="w-8 h-9 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-600 border border-sky-100 flex items-center justify-center transition-colors shrink-0"
                         >
-                          <MapPin className="w-4 h-4" />
+                          <MapPin className="w-3.5 h-3.5" />
                         </a>
                       )}
 
@@ -260,9 +264,9 @@ export default function HomeClient({ lang = "pt" }) {
                           rel="noopener noreferrer"
                           onClick={() => trackClick(item.namePt, "Instagram")}
                           title="Instagram"
-                          className="w-9 h-9 rounded-xl bg-slate-50 hover:bg-pink-50 text-slate-600 hover:text-pink-600 border border-slate-200/80 flex items-center justify-center transition-colors shrink-0"
+                          className="w-8 h-9 rounded-xl bg-gradient-to-tr from-amber-500 via-pink-600 to-purple-600 hover:opacity-90 text-white flex items-center justify-center transition-opacity shrink-0 shadow-sm"
                         >
-                          <Instagram className="w-4 h-4" />
+                          <Instagram className="w-3.5 h-3.5" />
                         </a>
                       )}
                     </div>
@@ -273,9 +277,8 @@ export default function HomeClient({ lang = "pt" }) {
           </div>
         </section>
 
-        {/* 2. SEÇÃO DOS BANNERS (NOVAS ADESÕES + CATÁLOGO DE EXPERIÊNCIAS) */}
+        {/* 2. SEÇÃO DOS BANNERS */}
         <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-4">
-          {/* Banner 1: Novas Adesões */}
           {homeConfig.bannerAdesoesImg ? (
             <a
               href={homeConfig.bannerAdesoesLink}
@@ -333,7 +336,6 @@ export default function HomeClient({ lang = "pt" }) {
             </div>
           )}
 
-          {/* Banner 2: Catálogo de Experiências */}
           {homeConfig.bannerCatalogoImg ? (
             <Link
               href={homeConfig.bannerCatalogoLink || "/rota-catalogo-experiencias"}
@@ -448,7 +450,7 @@ export default function HomeClient({ lang = "pt" }) {
           </div>
         </section>
 
-        {/* 5. SEÇÃO COMO CHEGAR (CAPITAIS À ESQUERDA + MAPA ILUSTRADO À DIREITA) */}
+        {/* 5. SEÇÃO COMO CHEGAR */}
         <section id="como-chegar" className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
           <div className="text-center max-w-xl mx-auto mb-12">
             <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-2">
@@ -470,7 +472,6 @@ export default function HomeClient({ lang = "pt" }) {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
-            {/* Timeline de Capitais */}
             <div className="md:col-span-5 space-y-6 relative pl-6 border-l-2 border-teal-200 ml-3">
               {capitalRoutes.map((route) => (
                 <div key={route.city} className="relative">
@@ -487,7 +488,6 @@ export default function HomeClient({ lang = "pt" }) {
               ))}
             </div>
 
-            {/* Mapa Ilustrado */}
             <div className="md:col-span-7">
               <div className="bg-white rounded-3xl p-3 border border-slate-200/80 shadow-md">
                 <img
@@ -500,7 +500,7 @@ export default function HomeClient({ lang = "pt" }) {
           </div>
         </section>
 
-        {/* 6. BANNER ABAIXO DO COMO CHEGAR (VOOS DIÁRIOS) */}
+        {/* 6. BANNER ABAIXO DO COMO CHEGAR */}
         <section className="relative bg-teal-950 text-white py-12 sm:py-14 overflow-hidden">
           {homeConfig.bannerVoosImg && (
             <img
@@ -580,10 +580,9 @@ export default function HomeClient({ lang = "pt" }) {
           </div>
         </section>
 
-        {/* 8. SEÇÃO PARCERIA E ANÚNCIOS (AGÊNCIAS PARCEIRAS + PATROCÍNIO OFICIAL) */}
+        {/* 8. SEÇÃO PARCERIA E ANÚNCIOS */}
         <section className="bg-white border-t border-slate-200/70 py-14">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-            {/* Agências Parceiras */}
             <div className="text-center mb-8">
               <h3 className="text-xs font-extrabold uppercase tracking-widest text-teal-600">
                 {isEn ? "PARTNER AGENCIES" : "AGÊNCIAS PARCEIRAS"}
@@ -611,7 +610,7 @@ export default function HomeClient({ lang = "pt" }) {
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={() => trackClick(ag.name, "Agencia WhatsApp", true)}
-                        className="w-8 h-8 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-600 flex items-center justify-center transition-colors"
+                        className="w-8 h-8 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white flex items-center justify-center transition-colors"
                       >
                         <MessageCircle className="w-4 h-4" />
                       </a>
@@ -622,7 +621,7 @@ export default function HomeClient({ lang = "pt" }) {
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={() => trackClick(ag.name, "Agencia Instagram")}
-                        className="w-8 h-8 rounded-full bg-pink-50 hover:bg-pink-100 text-pink-600 flex items-center justify-center transition-colors"
+                        className="w-8 h-8 rounded-full bg-gradient-to-tr from-amber-500 via-pink-600 to-purple-600 hover:opacity-90 text-white flex items-center justify-center transition-opacity"
                       >
                         <Instagram className="w-4 h-4" />
                       </a>
@@ -632,7 +631,6 @@ export default function HomeClient({ lang = "pt" }) {
               ))}
             </div>
 
-            {/* Patrocínio Oficial */}
             <div className="text-center mb-8 pt-6 border-t border-slate-100">
               <h3 className="text-xs font-extrabold uppercase tracking-widest text-slate-400">
                 {isEn ? "OFFICIAL SPONSORSHIP" : "PATROCÍNIO OFICIAL"}
@@ -712,7 +710,6 @@ export default function HomeClient({ lang = "pt" }) {
             </div>
           </div>
 
-          {/* Linha Decorativa Pontilhada Colorida */}
           <div
             className="h-2 w-full mt-12"
             style={{
