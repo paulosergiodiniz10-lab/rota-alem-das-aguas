@@ -27,6 +27,7 @@ import {
   DEFAULT_HOME_CONFIG,
   DEFAULT_AGENCIES,
   DEFAULT_SPONSORS,
+  DEFAULT_SUPPORTERS,
   DEFAULT_FOOTER_CONFIG
 } from "@/lib/defaultData";
 import {
@@ -109,6 +110,7 @@ export default function AdminPage() {
   const [footerConfig, setFooterConfig] = useState(DEFAULT_FOOTER_CONFIG);
   const [agencies, setAgencies] = useState(DEFAULT_AGENCIES);
   const [sponsors, setSponsors] = useState(DEFAULT_SPONSORS);
+  const [supporters, setSupporters] = useState(DEFAULT_SUPPORTERS);
   const [bookPages, setBookPages] = useState([]);
 
   const [editingPartner, setEditingPartner] = useState(null);
@@ -176,6 +178,11 @@ export default function AdminPage() {
       if (!spSnap.empty) {
         setSponsors(spSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
       }
+
+      const supSnap = await getDocs(collection(db, "apoio"));
+      if (!supSnap.empty) {
+        setSupporters(supSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
+      }
     } catch (err) {
       console.error(err);
     }
@@ -212,6 +219,9 @@ export default function AdminPage() {
       for (const sp of DEFAULT_SPONSORS) {
         await setDoc(doc(db, "patrocinadores", sp.id), sp);
       }
+      for (const sup of DEFAULT_SUPPORTERS) {
+        await setDoc(doc(db, "apoio", sup.id), sup);
+      }
       await loadAll();
       notify("Todos os dados iniciais foram importados!");
     } catch (err) {
@@ -235,7 +245,6 @@ export default function AdminPage() {
     }
   }
 
-  // Upload em lote das páginas do Book Digital
   async function handleUploadMultipleBookPages(fileList) {
     const files = Array.from(fileList || []).sort((a, b) =>
       a.name.localeCompare(b.name, undefined, { numeric: true })
@@ -376,6 +385,20 @@ export default function AdminPage() {
     }
   }
 
+  async function handleDeleteSupporter(id) {
+    if (!confirm("Remover este apoiador?")) return;
+    setBusy(true);
+    try {
+      await deleteDoc(doc(db, "apoio", id));
+      setSupporters((prev) => prev.filter((item) => item.id !== id));
+      notify("Apoiador removido!");
+    } catch (err) {
+      alert("Erro ao remover apoiador: " + err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function handleSaveHomeSections(e) {
     e.preventDefault();
     setBusy(true);
@@ -388,7 +411,10 @@ export default function AdminPage() {
       for (const sp of sponsors) {
         await setDoc(doc(db, "patrocinadores", sp.id), sp);
       }
-      notify("Banners, vídeo, parceiros e rodapé salvos com sucesso!");
+      for (const sup of supporters) {
+        await setDoc(doc(db, "apoio", sup.id), sup);
+      }
+      notify("Banners, vídeo, parceiros, apoio e rodapé salvos com sucesso!");
     } catch (err) {
       alert("Erro ao salvar seções: " + err.message);
     } finally {
@@ -695,7 +721,7 @@ export default function AdminPage() {
               }`}
             >
               <LayoutTemplate className="w-4 h-4" />
-              Banners, Vídeo & Rodapé
+              Banners, Apoio & Rodapé
             </button>
           </div>
 
@@ -953,7 +979,7 @@ export default function AdminPage() {
           </div>
         )}
 
-        {/* ABA 3: BOOK DIGITAL DE EXPERIÊNCIAS (SLIDE ILUSTRATIVO) */}
+        {/* ABA 3: BOOK DIGITAL DE EXPERIÊNCIAS */}
         {tab === "book" && (
           <div className="space-y-6 max-w-5xl">
             <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4">
@@ -988,7 +1014,6 @@ export default function AdminPage() {
                 </div>
               </div>
 
-              {/* Upload em Lote + Link Manual */}
               <div className="p-5 rounded-2xl bg-teal-50/70 border border-dashed border-teal-300 flex flex-col sm:flex-row items-center justify-between gap-4">
                 <div>
                   <p className="text-sm font-extrabold text-teal-950">
@@ -1034,7 +1059,6 @@ export default function AdminPage() {
                 </button>
               </div>
 
-              {/* Grade das Páginas Cadastradas */}
               {bookPages.length === 0 ? (
                 <div className="text-center py-12 text-xs text-slate-400">
                   Nenhuma página enviada ainda. Clique em <strong>Selecionar Fotos do Book</strong> acima.
@@ -1159,7 +1183,7 @@ export default function AdminPage() {
           </div>
         )}
 
-        {/* ABA 5: BANNERS, VÍDEO, PARCEIROS & RODAPÉ */}
+        {/* ABA 5: BANNERS, VÍDEO, PARCEIROS, APOIO & RODAPÉ */}
         {tab === "secoes" && (
           <form onSubmit={handleSaveHomeSections} className="space-y-6 max-w-4xl">
             <div className="bg-white rounded-3xl border border-slate-200 p-6 space-y-4 shadow-sm">
@@ -1392,9 +1416,112 @@ export default function AdminPage() {
               ))}
             </div>
 
+            {/* SEÇÃO 5: APOIO INSTITUCIONAL (1:1 — 500 x 500 px) */}
+            <div className="bg-white rounded-3xl border border-slate-200 p-6 space-y-4 shadow-sm">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-base font-extrabold text-slate-900">
+                    5. Apoio Institucional (Proporção 1:1 — 500 x 500 px)
+                  </h3>
+                  <p className="text-xs text-slate-500">
+                    Envie as logos do SEBRAE, Prefeituras e instituições apoiadoras.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSupporters((prev) => [
+                      ...prev,
+                      { id: `apoio-${Date.now()}`, name: "Novo Apoiador", logo: "" }
+                    ])
+                  }
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-xs font-bold cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" /> Adicionar Apoiador
+                </button>
+              </div>
+
+              <div className="space-y-3">
+                {supporters.map((sup, idx) => (
+                  <div
+                    key={sup.id}
+                    className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex flex-col sm:flex-row items-center gap-3"
+                  >
+                    <div className="w-16 h-16 rounded-xl bg-white border border-slate-200 flex items-center justify-center p-1.5 shrink-0 overflow-hidden">
+                      {sup.logo ? (
+                        <img
+                          src={sup.logo}
+                          alt={sup.name}
+                          className="max-h-full max-w-full object-contain"
+                        />
+                      ) : (
+                        <span className="text-[10px] font-bold text-slate-400 text-center">
+                          Sem Logo
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="flex-1 w-full grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <input
+                        type="text"
+                        value={sup.name}
+                        onChange={(e) => {
+                          const copy = [...supporters];
+                          copy[idx] = { ...sup, name: e.target.value };
+                          setSupporters(copy);
+                        }}
+                        placeholder="Nome da Instituição (ex: SEBRAE)"
+                        className="px-3 py-2 rounded-lg border bg-white text-xs font-semibold"
+                      />
+                      <input
+                        type="text"
+                        value={sup.logo}
+                        onChange={(e) => {
+                          const copy = [...supporters];
+                          copy[idx] = { ...sup, logo: e.target.value };
+                          setSupporters(copy);
+                        }}
+                        placeholder="URL da Logo (ou envie ao lado)"
+                        className="px-3 py-2 rounded-lg border bg-white text-xs"
+                      />
+                    </div>
+
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <label className="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold cursor-pointer">
+                        <Upload className="w-3.5 h-3.5" />
+                        {uploading ? "..." : "Enviar Logo"}
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={(e) =>
+                            handleUploadImage(e.target.files?.[0], (url) => {
+                              const copy = [...supporters];
+                              copy[idx] = { ...sup, logo: url };
+                              setSupporters(copy);
+                            })
+                          }
+                        />
+                      </label>
+
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteSupporter(sup.id)}
+                        title="Remover apoiador"
+                        className="p-2 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 cursor-pointer"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* SEÇÃO 6: RODAPÉ */}
             <div className="bg-white rounded-3xl border border-slate-200 p-6 space-y-4 shadow-sm">
               <h3 className="text-base font-extrabold text-slate-900">
-                5. Rodapé 100% Editável (Português & Inglês)
+                6. Rodapé 100% Editável (Português & Inglês)
               </h3>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
