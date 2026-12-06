@@ -1,9 +1,12 @@
+const LDSITE_UPLOADS = "https://ldsite.com.br/wp-content/uploads/2026/05";
+const ROTA_UPLOADS = "https://rotaalemdasaguas.com.br/wp-content/uploads/2026/06";
+
 export const DEFAULT_SLIDES = [
   {
     id: "slide-1",
     order: 1,
     active: true,
-    image: "https://ldsite.com.br/wp-content/uploads/2026/05/lago-corumba.png",
+    image: `${LDSITE_UPLOADS}/lago-corumba.png`,
     badgePt: "Caldas Novas | Rio Quente | Piracanjuba",
     badgeEn: "Caldas Novas | Rio Quente | Piracanjuba",
     titlePt: "Natureza, Águas Termais e Experiências Autênticas",
@@ -27,7 +30,7 @@ export const DEFAULT_SLIDES = [
     id: "slide-3",
     order: 3,
     active: true,
-    image: "https://ldsite.com.br/wp-content/uploads/2026/05/ChatGPT-Image-20-de-mai.-de-2026-11_17_29.png",
+    image: `${LDSITE_UPLOADS}/ChatGPT-Image-20-de-mai.-de-2026-11_17_29.png`,
     badgePt: "Bem-Estar & Aventura",
     badgeEn: "Wellness & Adventure",
     titlePt: "Descubra a Verdadeira Alma do Sul de Goiás",
@@ -42,12 +45,12 @@ export const DEFAULT_HOME_CONFIG = {
   bannerAdesoesLink: "https://wa.me/5564993029190?text=Ol%C3%A1!%20Quero%20cadastrar%20minha%20empresa%20na%20Rota%20Al%C3%A9m%20das%20%C3%81guas.",
   bannerCatalogoImg: "",
   bannerCatalogoLink: "/rota-catalogo-experiencias",
-  promoVideoUrl: "https://ldsite.com.br/wp-content/uploads/2026/05/rota-piratas.mp4",
-  promoVideoPoster: "https://ldsite.com.br/wp-content/uploads/2026/05/lago-corumba.png",
-  bannerDestinoImg: "https://ldsite.com.br/wp-content/uploads/2026/05/lago-corumba.png",
-  mapaComoChegarImg: "https://rotaalemdasaguas.com.br/wp-content/uploads/2026/06/mapa-como-chegar.png",
+  promoVideoUrl: `${LDSITE_UPLOADS}/rota-piratas.mp4`,
+  promoVideoPoster: `${LDSITE_UPLOADS}/lago-corumba.png`,
+  bannerDestinoImg: `${LDSITE_UPLOADS}/lago-corumba.png`,
+  mapaComoChegarImg: `${ROTA_UPLOADS}/mapa-como-chegar.png`,
   bannerVoosImg: "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&q=80&w=1800",
-  essenciaImg: "https://ldsite.com.br/wp-content/uploads/2026/05/ChatGPT-Image-20-de-mai.-de-2026-11_17_29.png",
+  essenciaImg: `${LDSITE_UPLOADS}/ChatGPT-Image-20-de-mai.-de-2026-11_17_29.png`,
   anuncieWhatsApp: "https://wa.me/5564993029190?text=Ol%C3%A1!%20Tenho%20interesse%20em%20anunciar%20na%20Rota%20Al%C3%A9m%20das%20%C3%81guas."
 };
 
@@ -75,28 +78,28 @@ export const DEFAULT_AGENCIES = [
   {
     id: "agencia-1",
     name: "Curti Viajei Best Travel",
-    logo: "https://rotaalemdasaguas.com.br/wp-content/uploads/2026/06/curti-viajei.png",
+    logo: `${ROTA_UPLOADS}/curti-viajei.png`,
     whatsapp: "https://wa.me/5564999999999",
     instagram: "https://www.instagram.com/"
   },
   {
     id: "agencia-2",
     name: "Visite Caldas Novas",
-    logo: "https://rotaalemdasaguas.com.br/wp-content/uploads/2026/06/visite-caldas.png",
+    logo: `${ROTA_UPLOADS}/visite-caldas.png`,
     whatsapp: "https://wa.me/5564999999999",
     instagram: "https://www.instagram.com/"
   },
   {
     id: "agencia-3",
     name: "Caminhos do Peregrino",
-    logo: "https://rotaalemdasaguas.com.br/wp-content/uploads/2026/06/caminhos-peregrino.png",
+    logo: `${ROTA_UPLOADS}/caminhos-peregrino.png`,
     whatsapp: "https://wa.me/5564999999999",
     instagram: "https://www.instagram.com/"
   },
   {
     id: "agencia-4",
     name: "Elas Aventura",
-    logo: "https://rotaalemdasaguas.com.br/wp-content/uploads/2026/06/elas-aventura.png",
+    logo: `${ROTA_UPLOADS}/elas-aventura.png`,
     whatsapp: "https://wa.me/5564999999999",
     instagram: "https://www.instagram.com/"
   }
@@ -112,22 +115,22 @@ export const DEFAULT_SUPPORTERS = [
   {
     id: "apoio-1",
     name: "SEBRAE",
-    logo: "https://rotaalemdasaguas.com.br/wp-content/uploads/2026/06/sebrae.png"
+    logo: `${ROTA_UPLOADS}/sebrae.png`
   },
   {
     id: "apoio-2",
     name: "PREFEITURA DE CALDAS NOVAS",
-    logo: "https://rotaalemdasaguas.com.br/wp-content/uploads/2026/06/pref-caldas.png"
+    logo: `${ROTA_UPLOADS}/pref-caldas.png`
   },
   {
     id: "apoio-3",
     name: "PREFEITURA DE RIO QUENTE",
-    logo: "https://rotaalemdasaguas.com.br/wp-content/uploads/2026/06/pref-rio-quente.png"
+    logo: `${ROTA_UPLOADS}/pref-rio-quente.png`
   },
   {
     id: "apoio-4",
     name: "PREFEITURA DE PIRACANJUBA",
-    logo: "https://rotaalemdasaguas.com.br/wp-content/uploads/2026/06/pref-piracanjuba.png"
+    logo: `${ROTA_UPLOADS}/pref-piracanjuba.png`
   }
 ];
 
@@ -147,11 +150,11 @@ export const DEFAULT_PARTNERS = [
     shortDescEn: "The largest themed pizzeria in Brazil. Over 80 options and an incredible live show.",
     fullDescPt: "A Piratas Pizzaria é a maior pizzaria temática do Brasil, localizada em Caldas Novas. Com mais de 80 sabores artesanais entre doces e salgadas, oferece uma imersão completa no universo pirata com apresentações teatrais, personagens interativos e ambiente climatizado para toda a família.",
     fullDescEn: "Piratas Pizzeria is the largest themed pizzeria in Brazil, located in Caldas Novas. With over 80 artisanal sweet and savory flavors, it offers a full immersion into the pirate universe with theatrical shows, interactive characters, and a welcoming atmosphere for the whole family.",
-    image: "https://ldsite.com.br/wp-content/uploads/2026/05/post-piratas.jpg",
-    gallery: ["https://ldsite.com.br/wp-content/uploads/2026/05/post-piratas.jpg"],
-    verticalVideos: ["https://ldsite.com.br/wp-content/uploads/2026/05/rota-piratas.mp4"],
+    image: `${LDSITE_UPLOADS}/post-piratas.jpg`,
+    gallery: [`${LDSITE_UPLOADS}/post-piratas.jpg`],
+    verticalVideos: [`${LDSITE_UPLOADS}/rota-piratas.mp4`],
     whatsapp: "https://wa.me/5564993029190?text=Vim%20do%20site%20Rota%20Al%C3%A9m%20das%20%C3%81guas,%20quero%20mais%20informa%C3%A7%C3%B5es.",
-    video: "https://ldsite.com.br/wp-content/uploads/2026/05/rota-piratas.mp4",
+    video: `${LDSITE_UPLOADS}/rota-piratas.mp4`,
     maps: "https://www.google.com/maps/search/?api=1&query=Piratas+Pizzaria+Caldas+Novas",
     instagram: "https://www.instagram.com/pirataspizzariacn",
     siteUrl: "https://pirataspizzaria.com.br/"
@@ -171,11 +174,11 @@ export const DEFAULT_PARTNERS = [
     shortDescEn: "Fables, cinema, and history come to life. A must-see attraction for the whole family.",
     fullDescPt: "No Museu de Bonecos Gigantes em Caldas Novas, personagens icônicos do cinema, da história e das fábulas ganham vida em esculturas impressionantes em escala monumental. Um passeio cultural e fotográfico inesquecível para crianças e adultos.",
     fullDescEn: "At the Giant Puppets Museum in Caldas Novas, iconic characters from cinema, history, and fables come to life in impressive monumental sculptures. An unforgettable cultural and photo tour for kids and adults alike.",
-    image: "https://ldsite.com.br/wp-content/uploads/2026/05/post-museu.jpg",
-    gallery: ["https://ldsite.com.br/wp-content/uploads/2026/05/post-museu.jpg"],
-    verticalVideos: ["https://ldsite.com.br/wp-content/uploads/2026/05/rota-bonecos-gigantes.mp4"],
+    image: `${LDSITE_UPLOADS}/post-museu.jpg`,
+    gallery: [`${LDSITE_UPLOADS}/post-museu.jpg`],
+    verticalVideos: [`${LDSITE_UPLOADS}/rota-bonecos-gigantes.mp4`],
     whatsapp: "https://wa.me/5564984332019?text=Vim%20do%20site%20Rota%20Al%C3%A9m%20das%20%C3%81guas,%20quero%20mais%20informa%C3%A7%C3%B5es.",
-    video: "https://ldsite.com.br/wp-content/uploads/2026/05/rota-bonecos-gigantes.mp4",
+    video: `${LDSITE_UPLOADS}/rota-bonecos-gigantes.mp4`,
     maps: "https://www.google.com/maps/search/?api=1&query=Museu+de+Bonecos+Gigantes+Caldas+Novas",
     instagram: "https://www.instagram.com/museudebonecosgigantes",
     siteUrl: ""
@@ -195,11 +198,11 @@ export const DEFAULT_PARTNERS = [
     shortDescEn: "Varied flavors, culture, and leisure in one place perfect for outdoor gatherings.",
     fullDescPt: "O Garden Food Park reúne diversas operações gastronômicas, música ao vivo e espaço de convivência ao ar livre em Caldas Novas. Ideal para aproveitar a noite com amigos e família experimentando diferentes pratos e bebidas.",
     fullDescEn: "Garden Food Park brings together diverse culinary options, live music, and an open-air social space in Caldas Novas. Ideal for enjoying the evening with friends and family trying different dishes and drinks.",
-    image: "https://ldsite.com.br/wp-content/uploads/2026/05/post-garden.jpg",
-    gallery: ["https://ldsite.com.br/wp-content/uploads/2026/05/post-garden.jpg"],
-    verticalVideos: ["https://ldsite.com.br/wp-content/uploads/2026/05/rota-garden.mp4"],
+    image: `${LDSITE_UPLOADS}/post-garden.jpg`,
+    gallery: [`${LDSITE_UPLOADS}/post-garden.jpg`],
+    verticalVideos: [`${LDSITE_UPLOADS}/rota-garden.mp4`],
     whatsapp: "https://wa.me/5564999999999?text=Vim%20do%20site%20Rota%20Al%C3%A9m%20das%20%C3%81guas,%20quero%20mais%20informa%C3%A7%C3%B5es.",
-    video: "https://ldsite.com.br/wp-content/uploads/2026/05/rota-garden.mp4",
+    video: `${LDSITE_UPLOADS}/rota-garden.mp4`,
     maps: "https://www.google.com/maps/search/?api=1&query=Garden+Food+Park+Caldas+Novas",
     instagram: "https://www.instagram.com/garden.foodpark",
     siteUrl: ""
@@ -219,11 +222,11 @@ export const DEFAULT_PARTNERS = [
     shortDescEn: "Sophisticated flavors and coziness. Signature dishes that awaken memories and delight.",
     fullDescPt: "O Mostarda e Mel Bistrô Burger combina hambúrgueres artesanais gourmet, pratos autorais e ambiente acolhedor em Caldas Novas, oferecendo uma experiência gastronômica marcante com ingredientes selecionados.",
     fullDescEn: "Mostarda e Mel Bistro Burger combines gourmet artisanal burgers, signature dishes, and a cozy atmosphere in Caldas Novas, delivering a memorable dining experience with selected ingredients.",
-    image: "https://ldsite.com.br/wp-content/uploads/2026/05/post-mostarda.jpg",
-    gallery: ["https://ldsite.com.br/wp-content/uploads/2026/05/post-mostarda.jpg"],
-    verticalVideos: ["https://ldsite.com.br/wp-content/uploads/2026/05/rota-mostarda-e-mel.mp4"],
+    image: `${LDSITE_UPLOADS}/post-mostarda.jpg`,
+    gallery: [`${LDSITE_UPLOADS}/post-mostarda.jpg`],
+    verticalVideos: [`${LDSITE_UPLOADS}/rota-mostarda-e-mel.mp4`],
     whatsapp: "https://wa.me/556430122612?text=Vim%20do%20site%20Rota%20Al%C3%A9m%20das%20%C3%81guas,%20quero%20mais%20informa%C3%A7%C3%B5es.",
-    video: "https://ldsite.com.br/wp-content/uploads/2026/05/rota-mostarda-e-mel.mp4",
+    video: `${LDSITE_UPLOADS}/rota-mostarda-e-mel.mp4`,
     maps: "https://www.google.com/maps/search/?api=1&query=Mostarda+e+Mel+Bistro+Caldas+Novas",
     instagram: "https://www.instagram.com/mostardaemelbistroburger",
     siteUrl: ""
@@ -243,11 +246,11 @@ export const DEFAULT_PARTNERS = [
     shortDescEn: "Unique desserts! Our buffet offers delicious and healthy options with unmatched quality.",
     fullDescPt: "Na Kaeli Gelateria Artesanal você encontra gelatos cremosos produzidos diariamente, além de um buffet completo de sobremesas e opções saudáveis para refrescar seu passeio em Caldas Novas.",
     fullDescEn: "At Kaeli Artisanal Gelateria you will find creamy gelatos crafted daily, plus a full dessert buffet and healthy options to refresh your trip in Caldas Novas.",
-    image: "https://rotaalemdasaguas.com.br/wp-content/uploads/2026/06/post-2_kaeli_ok.jpg",
-    gallery: ["https://rotaalemdasaguas.com.br/wp-content/uploads/2026/06/post-2_kaeli_ok.jpg"],
-    verticalVideos: ["https://ldsite.com.br/wp-content/uploads/2026/05/rota-kaeli.mp4"],
+    image: `${ROTA_UPLOADS}/post-2_kaeli_ok.jpg`,
+    gallery: [`${ROTA_UPLOADS}/post-2_kaeli_ok.jpg`],
+    verticalVideos: [`${LDSITE_UPLOADS}/rota-kaeli.mp4`],
     whatsapp: "https://wa.me/5564984494016?text=Vim%20do%20site%20Rota%20Al%C3%A9m%20das%20%C3%81guas,%20quero%20mais%20informa%C3%A7%C3%B5es.",
-    video: "https://ldsite.com.br/wp-content/uploads/2026/05/rota-kaeli.mp4",
+    video: `${LDSITE_UPLOADS}/rota-kaeli.mp4`,
     maps: "https://www.google.com/maps/search/?api=1&query=Kaeli+Gelateria+Artesanal+Caldas+Novas",
     instagram: "https://www.instagram.com/kaeligelateria",
     siteUrl: ""
@@ -267,11 +270,11 @@ export const DEFAULT_PARTNERS = [
     shortDescEn: "For 64 years turning tradition and love into unforgettable flavors. Taste this sweetness!",
     fullDescPt: "Com mais de seis décadas de história, a Doces Caseiros Dona Maria preserva receitas tradicionais goianas de compotas, doces de leite, cristalizados e licores artesanais feitos no tacho.",
     fullDescEn: "With over six decades of history, Dona Maria Homemade Sweets preserves traditional Goianian recipes of fruit preserves, dulce de leche, crystallized sweets, and artisanal liqueurs.",
-    image: "https://ldsite.com.br/wp-content/uploads/2026/05/post-dona-maria.jpg",
-    gallery: ["https://ldsite.com.br/wp-content/uploads/2026/05/post-dona-maria.jpg"],
-    verticalVideos: ["https://ldsite.com.br/wp-content/uploads/2026/05/rota-doce-dona-maria.mp4"],
+    image: `${LDSITE_UPLOADS}/post-dona-maria.jpg`,
+    gallery: [`${LDSITE_UPLOADS}/post-dona-maria.jpg`],
+    verticalVideos: [`${LDSITE_UPLOADS}/rota-doce-dona-maria.mp4`],
     whatsapp: "https://wa.me/5564992637902?text=Vim%20do%20site%20Rota%20Al%C3%A9m%20das%20%C3%81guas,%20quero%20mais%20informa%C3%A7%C3%B5es.",
-    video: "https://ldsite.com.br/wp-content/uploads/2026/05/rota-doce-dona-maria.mp4",
+    video: `${LDSITE_UPLOADS}/rota-doce-dona-maria.mp4`,
     maps: "https://www.google.com/maps/search/?api=1&query=Doces+Caseiros+Dona+Maria+Caldas+Novas",
     instagram: "https://www.instagram.com/docescaseirosdonamariaoficial",
     siteUrl: ""
@@ -291,11 +294,11 @@ export const DEFAULT_PARTNERS = [
     shortDescEn: "Cerrado flavors transformed into artisanal chocolate in an experience full of Brazilian identity.",
     fullDescPt: "A Fábrica de Chocolate do Cerrado une cacau selecionado com frutos nativos como baru, pequi e cagaita, criando bombons, barras e bebidas exclusivas que valorizam a biodiversidade de Goiás.",
     fullDescEn: "Cerrado Chocolate Factory pairs fine cocoa with native fruits like baru, pequi, and cagaita, creating exclusive truffles, bars, and drinks celebrating Goiás biodiversity.",
-    image: "https://ldsite.com.br/wp-content/uploads/2026/05/post-chocolate.jpg",
-    gallery: ["https://ldsite.com.br/wp-content/uploads/2026/05/post-chocolate.jpg"],
-    verticalVideos: ["https://ldsite.com.br/wp-content/uploads/2026/05/rota-chocolate-cerrado.mp4"],
+    image: `${LDSITE_UPLOADS}/post-chocolate.jpg`,
+    gallery: [`${LDSITE_UPLOADS}/post-chocolate.jpg`],
+    verticalVideos: [`${LDSITE_UPLOADS}/rota-chocolate-cerrado.mp4`],
     whatsapp: "https://wa.me/5564993227288?text=Vim%20do%20site%20Rota%20Al%C3%A9m%20das%20%C3%81guas,%20quero%20mais%20informa%C3%A7%C3%B5es.",
-    video: "https://ldsite.com.br/wp-content/uploads/2026/05/rota-chocolate-cerrado.mp4",
+    video: `${LDSITE_UPLOADS}/rota-chocolate-cerrado.mp4`,
     maps: "https://www.google.com/maps/search/?api=1&query=Fabrica+de+Chocolates+do+Cerrado+Caldas+Novas",
     instagram: "https://www.instagram.com/fabricachocolatedocerrado",
     siteUrl: ""
@@ -315,11 +318,11 @@ export const DEFAULT_PARTNERS = [
     shortDescEn: "High-quality grapes, tradition, and family techniques. Enjoy a unique tasting experience.",
     fullDescPt: "Situada em Piracanjuba, a Vinícola Piracanjuba oferece visitas guiadas pelos parreirais, degustação comentada de vinhos finos e sucos integrais em meio à tranquilidade do interior goiano.",
     fullDescEn: "Located in Piracanjuba, Piracanjuba Winery offers guided vineyard tours and curated tastings of fine wines and pure grape juices amidst the tranquility of the Goiás countryside.",
-    image: "https://ldsite.com.br/wp-content/uploads/2026/05/post-vinicula.jpg",
-    gallery: ["https://ldsite.com.br/wp-content/uploads/2026/05/post-vinicula.jpg"],
-    verticalVideos: ["https://ldsite.com.br/wp-content/uploads/2026/05/rota-vinicula-pirac.mp4"],
+    image: `${LDSITE_UPLOADS}/post-vinicula.jpg`,
+    gallery: [`${LDSITE_UPLOADS}/post-vinicula.jpg`],
+    verticalVideos: [`${LDSITE_UPLOADS}/rota-vinicula-pirac.mp4`],
     whatsapp: "https://wa.me/5562994828282?text=Vim%20do%20site%20Rota%20Al%C3%A9m%20das%20%C3%81guas,%20quero%20mais%20informa%C3%A7%C3%B5es.",
-    video: "https://ldsite.com.br/wp-content/uploads/2026/05/rota-vinicula-pirac.mp4",
+    video: `${LDSITE_UPLOADS}/rota-vinicula-pirac.mp4`,
     maps: "https://www.google.com/maps/search/?api=1&query=Vinicola+Piracanjuba",
     instagram: "https://www.instagram.com/vinicolapiracanjuba",
     siteUrl: ""
@@ -339,11 +342,11 @@ export const DEFAULT_PARTNERS = [
     shortDescEn: "The best of Goianian cuisine. Authentic flavor, traditional preparation, and regional pride.",
     fullDescPt: "Referência em gastronomia regional, o Empadão Goiano da Tânia prepara a autêntica receita com massa que derrete na boca e recheio generoso de frango, linguiça, queijo, guariroba e temperos típicos.",
     fullDescEn: "A benchmark in regional gastronomy, Tânia's Goianian Empadão prepares the authentic recipe with melt-in-your-mouth pastry and generous fillings of chicken, sausage, cheese, and guariroba.",
-    image: "https://ldsite.com.br/wp-content/uploads/2026/05/post-empadao.jpg",
-    gallery: ["https://ldsite.com.br/wp-content/uploads/2026/05/post-empadao.jpg"],
-    verticalVideos: ["https://ldsite.com.br/wp-content/uploads/2026/05/rota-empadao.mp4"],
+    image: `${LDSITE_UPLOADS}/post-empadao.jpg`,
+    gallery: [`${LDSITE_UPLOADS}/post-empadao.jpg`],
+    verticalVideos: [`${LDSITE_UPLOADS}/rota-empadao.mp4`],
     whatsapp: "https://wa.me/556430130872?text=Vim%20do%20site%20Rota%20Al%C3%A9m%20das%20%C3%81guas,%20quero%20mais%20informa%C3%A7%C3%B5es.",
-    video: "https://ldsite.com.br/wp-content/uploads/2026/05/rota-empadao.mp4",
+    video: `${LDSITE_UPLOADS}/rota-empadao.mp4`,
     maps: "https://www.google.com/maps/search/?api=1&query=Empadao+Goiano+da+Tania+Caldas+Novas",
     instagram: "https://www.instagram.com/empadaogoianodatania",
     siteUrl: ""
@@ -363,11 +366,11 @@ export const DEFAULT_PARTNERS = [
     shortDescEn: "A wellness retreat with natural therapies, human warmth, and connection with nature.",
     fullDescPt: "A Termas da Saúde integra os benefícios terapêuticos das águas termais naturais de Caldas Novas com fisioterapia, hidroterapia, pilates, terapias integrativas e spa de relaxamento.",
     fullDescEn: "Termas da Saúde integrates the therapeutic benefits of Caldas Novas' natural thermal waters with physical therapy, hydrotherapy, pilates, integrative therapies, and relaxation spa.",
-    image: "https://ldsite.com.br/wp-content/uploads/2026/05/post-termas-da-saude.jpg",
-    gallery: ["https://ldsite.com.br/wp-content/uploads/2026/05/post-termas-da-saude.jpg"],
-    verticalVideos: ["https://ldsite.com.br/wp-content/uploads/2026/05/rota-termas-da-saude.mp4"],
+    image: `${LDSITE_UPLOADS}/post-termas-da-saude.jpg`,
+    gallery: [`${LDSITE_UPLOADS}/post-termas-da-saude.jpg`],
+    verticalVideos: [`${LDSITE_UPLOADS}/rota-termas-da-saude.mp4`],
     whatsapp: "https://wa.me/5564992992226?text=Vim%20do%20site%20Rota%20Al%C3%A9m%20das%20%C3%81guas,%20quero%20mais%20informa%C3%A7%C3%B5es.",
-    video: "https://ldsite.com.br/wp-content/uploads/2026/05/rota-termas-da-saude.mp4",
+    video: `${LDSITE_UPLOADS}/rota-termas-da-saude.mp4`,
     maps: "https://www.google.com/maps/search/?api=1&query=Termas+da+Saude+Caldas+Novas",
     instagram: "https://www.instagram.com/termasdasaude",
     siteUrl: ""
@@ -387,8 +390,8 @@ export const DEFAULT_PARTNERS = [
     shortDescEn: "A cultural space housing an Environmental Education Project, art gallery, poetry books, courses, and exclusive gifts.",
     fullDescPt: "O São Francisco Culturart Planet é um espaço dedicado à arte, literatura e educação ambiental em Caldas Novas, promovendo exposições, oficinas criativas e vivências culturais.",
     fullDescEn: "São Francisco Culturart Planet is a space dedicated to art, literature, and environmental education in Caldas Novas, hosting exhibitions, creative workshops, and cultural experiences.",
-    image: "https://ldsite.com.br/wp-content/uploads/2026/05/post-culturart.jpg",
-    gallery: ["https://ldsite.com.br/wp-content/uploads/2026/05/post-culturart.jpg"],
+    image: `${LDSITE_UPLOADS}/post-culturart.jpg`,
+    gallery: [`${LDSITE_UPLOADS}/post-culturart.jpg`],
     verticalVideos: [],
     whatsapp: "https://wa.me/5564996443980?text=Vim%20do%20site%20Rota%20Al%C3%A9m%20das%20%C3%81guas,%20quero%20mais%20informa%C3%A7%C3%B5es.",
     video: "",
@@ -411,11 +414,11 @@ export const DEFAULT_PARTNERS = [
     shortDescEn: "Traditions of old colonial stills, producing artisanal cachaça, rapadura, molasses, and brown sugar.",
     fullDescPt: "Na Cachaçaria Vale das Águas Quentes, o visitante conhece o processo artesanal de engenho e alambique colonial, com degustação de cachaças envelhecidas, licores, rapadura e melado puro.",
     fullDescEn: "At Vale das Águas Quentes Cachaçaria, visitors explore the artisanal sugar mill and colonial still process, with tastings of aged cachaças, liqueurs, rapadura, and pure molasses.",
-    image: "https://ldsite.com.br/wp-content/uploads/2026/05/post-cachacaria.jpg",
-    gallery: ["https://ldsite.com.br/wp-content/uploads/2026/05/post-cachacaria.jpg"],
-    verticalVideos: ["https://ldsite.com.br/wp-content/uploads/2026/05/rota-cachacaria.mp4"],
+    image: `${LDSITE_UPLOADS}/post-cachacaria.jpg`,
+    gallery: [`${LDSITE_UPLOADS}/post-cachacaria.jpg`],
+    verticalVideos: [`${LDSITE_UPLOADS}/rota-cachacaria.mp4`],
     whatsapp: "https://wa.me/556430124001?text=Vim%20do%20site%20Rota%20Al%C3%A9m%20das%20%C3%81guas,%20quero%20mais%20informa%C3%A7%C3%B5es.",
-    video: "https://ldsite.com.br/wp-content/uploads/2026/05/rota-cachacaria.mp4",
+    video: `${LDSITE_UPLOADS}/rota-cachacaria.mp4`,
     maps: "https://www.google.com/maps/search/?api=1&query=Cachacaria+Vale+das+Aguas+Quentes+Caldas+Novas",
     instagram: "https://www.instagram.com/valedasaguasquentes",
     siteUrl: ""
