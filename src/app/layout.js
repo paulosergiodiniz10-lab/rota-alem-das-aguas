@@ -1,5 +1,8 @@
 import "./globals.css";
 
+const LOGO_URL =
+  "https://res.cloudinary.com/lk47ibsw/image/upload/v1796516314/rotas-site.fw.png";
+
 export const metadata = {
   metadataBase: new URL("https://rotaalemdasaguas.com.br"),
   title: {
@@ -19,9 +22,6 @@ export const metadata = {
     index: true,
     follow: true
   },
-  verification: {
-    google: "COLE_AQUI_O_CODIGO_DA_META_TAG"
-  },
   openGraph: {
     type: "website",
     locale: "pt_BR",
@@ -32,9 +32,9 @@ export const metadata = {
       "Experiências autênticas de gastronomia, cultura, bem-estar e natureza em Caldas Novas, Rio Quente e Piracanjuba, Goiás.",
     images: [
       {
-        url: "https://rotaalemdasaguas.com.br/wp-content/uploads/2026/06/LOGO-OFICIAL-ROTA_BCO.fw_.png",
-        width: 1200,
-        height: 630,
+        url: LOGO_URL,
+        width: 300,
+        height: 226,
         alt: "Rota Além das Águas - Goiás"
       }
     ]
@@ -43,12 +43,13 @@ export const metadata = {
     card: "summary_large_image",
     title: "Rota Além das Águas | Caldas Novas, Rio Quente e Piracanjuba",
     description:
-      "Turismo de experiência, gastronomia e cultura em Caldas Novas, Rio Quente e Piracanjuba, Goiás."
+      "Turismo de experiência, gastronomia e cultura em Caldas Novas, Rio Quente e Piracanjuba, Goiás.",
+    images: [LOGO_URL]
   },
   icons: {
-    icon: "https://rotaalemdasaguas.com.br/wp-content/uploads/2026/06/rota-icone-site.fw_.png",
-    shortcut: "https://rotaalemdasaguas.com.br/wp-content/uploads/2026/06/rota-icone-site.fw_.png",
-    apple: "https://rotaalemdasaguas.com.br/wp-content/uploads/2026/06/rota-icone-site.fw_.png"
+    icon: LOGO_URL,
+    shortcut: LOGO_URL,
+    apple: LOGO_URL
   }
 };
 
