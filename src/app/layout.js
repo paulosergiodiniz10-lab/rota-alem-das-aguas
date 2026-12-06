@@ -19,6 +19,9 @@ export const metadata = {
     index: true,
     follow: true
   },
+  verification: {
+    google: "COLE_AQUI_O_CODIGO_DA_META_TAG"
+  },
   openGraph: {
     type: "website",
     locale: "pt_BR",
