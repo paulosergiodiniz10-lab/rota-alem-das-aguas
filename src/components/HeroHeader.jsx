@@ -4,6 +4,9 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, MapPin } from "lucide-react";
 
+const CLOUDINARY_LOGO_URL =
+  "https://res.cloudinary.com/lk47ibsw/image/upload/v1796516314/rotas-site.fw.png";
+
 export default function HeroHeader({ slides = [], lang = "pt" }) {
   const [current, setCurrent] = useState(0);
   const activeSlides = slides.filter((s) => s.active !== false);
@@ -42,8 +45,13 @@ export default function HeroHeader({ slides = [], lang = "pt" }) {
             title="Rota Além das Águas"
           >
             <img
-              src="https://rotaalemdasaguas.com.br/wp-content/uploads/2026/06/LOGO-OFICIAL-ROTA_BCO.fw_.png"
+              src={CLOUDINARY_LOGO_URL}
               alt="Logo Rota Além das Águas"
+              onError={(e) => {
+                if (e.currentTarget.src !== CLOUDINARY_LOGO_URL) {
+                  e.currentTarget.src = CLOUDINARY_LOGO_URL;
+                }
+              }}
               className="h-16 sm:h-20 w-auto object-contain"
             />
           </Link>
