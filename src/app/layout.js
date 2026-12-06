@@ -3,6 +3,9 @@ import "./globals.css";
 const LOGO_URL =
   "https://res.cloudinary.com/lk47ibsw/image/upload/v1796516314/rotas-site.fw.png";
 
+const ICON_URL =
+  "https://res.cloudinary.com/lk47ibsw/image/upload/v1796517584/rota-icone-site.fw.png";
+
 export const metadata = {
   metadataBase: new URL("https://rotaalemdasaguas.com.br"),
   title: {
@@ -47,9 +50,15 @@ export const metadata = {
     images: [LOGO_URL]
   },
   icons: {
-    icon: LOGO_URL,
-    shortcut: LOGO_URL,
-    apple: LOGO_URL
+    icon: [
+      { url: ICON_URL, type: "image/png" }
+    ],
+    shortcut: [
+      { url: ICON_URL, type: "image/png" }
+    ],
+    apple: [
+      { url: ICON_URL, type: "image/png" }
+    ]
   }
 };
 
