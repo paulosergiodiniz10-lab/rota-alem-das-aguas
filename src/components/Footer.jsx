@@ -8,6 +8,8 @@ import { DEFAULT_FOOTER_CONFIG } from "@/lib/defaultData";
 import { Instagram, MapPin, Compass } from "lucide-react";
 
 const FOOTER_CACHE_KEY = "rota_footer_cache_v1";
+const CLOUDINARY_LOGO_URL =
+  "https://res.cloudinary.com/lk47ibsw/image/upload/v1796516314/rotas-site.fw.png";
 
 export default function Footer({ lang = "pt", customConfig = null }) {
   const isEn = lang === "en";
@@ -48,6 +50,10 @@ export default function Footer({ lang = "pt", customConfig = null }) {
   }, [customConfig]);
 
   const baseHome = isEn ? "/en" : "/";
+  const logoSrc = cfg.logoUrl || CLOUDINARY_LOGO_URL;
+  const topStripSrc =
+    cfg.topStripUrl ||
+    "https://rotaalemdasaguas.com.br/wp-content/uploads/2026/06/rodape-scaled.jpg";
 
   return (
     <footer className="bg-teal-950 text-teal-100">
@@ -55,8 +61,7 @@ export default function Footer({ lang = "pt", customConfig = null }) {
       <div
         className="w-full h-5 sm:h-6 bg-repeat-x bg-center"
         style={{
-          backgroundImage:
-            "url('https://rotaalemdasaguas.com.br/wp-content/uploads/2026/06/rodape-scaled.jpg')",
+          backgroundImage: `url('${topStripSrc}')`,
           backgroundSize: "auto 100%"
         }}
       />
@@ -66,8 +71,13 @@ export default function Footer({ lang = "pt", customConfig = null }) {
           {/* Coluna 1: Logo e Descrição */}
           <div className="space-y-4">
             <img
-              src="https://rotaalemdasaguas.com.br/wp-content/uploads/2026/06/LOGO-OFICIAL-ROTA_BCO.fw_.png"
+              src={logoSrc}
               alt="Logo Rota Além das Águas"
+              onError={(e) => {
+                if (e.currentTarget.src !== CLOUDINARY_LOGO_URL) {
+                  e.currentTarget.src = CLOUDINARY_LOGO_URL;
+                }
+              }}
               className="h-20 w-auto object-contain"
             />
             <p className="text-sm text-teal-200/85 leading-relaxed max-w-sm">
