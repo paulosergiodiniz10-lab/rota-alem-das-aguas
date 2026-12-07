@@ -53,7 +53,8 @@ import {
   CheckCircle2,
   Loader2,
   Sparkles,
-  Download
+  Download,
+  Star
 } from "lucide-react";
 
 const EMPTY_PARTNER = {
@@ -314,6 +315,23 @@ export default function AdminPage() {
     const [removed] = copy.splice(index, 1);
     copy.splice(target, 0, removed);
     setBookPages(copy);
+  }
+
+  function handleSetGalleryMainPhoto(photoUrl, index) {
+    setEditingPartner((prev) => {
+      if (!prev) return prev;
+      const currentGallery = Array.isArray(prev.gallery) ? prev.gallery : [];
+      const reorderedGallery = [
+        photoUrl,
+        ...currentGallery.filter((_, i) => i !== index)
+      ];
+      return {
+        ...prev,
+        image: photoUrl,
+        gallery: reorderedGallery
+      };
+    });
+    notify("Foto definida como principal!");
   }
 
   async function handleSavePartner(e) {
@@ -2314,10 +2332,15 @@ export default function AdminPage() {
 
             <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <label className="text-xs font-extrabold text-slate-800">
-                  Galeria de Fotos (Aparece logo abaixo do topo) • Proporção IA: <span className="px-2 py-0.5 rounded bg-slate-800 text-white">3:2 (1200 x 800 px)</span>
-                </label>
-                <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold cursor-pointer">
+                <div>
+                  <label className="text-xs font-extrabold text-slate-800">
+                    Galeria de Fotos (Aparece logo abaixo do topo) • Proporção IA: <span className="px-2 py-0.5 rounded bg-slate-800 text-white">3:2 (1200 x 800 px)</span>
+                  </label>
+                  <p className="text-[11px] text-slate-500 mt-0.5">
+                    Clique em <strong>Tornar Principal</strong> em qualquer foto para usá-la na capa do card e no topo da página interna.
+                  </p>
+                </div>
+                <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold cursor-pointer shrink-0">
                   <Upload className="w-3.5 h-3.5" />
                   + Adicionar Foto
                   <input
@@ -2326,10 +2349,11 @@ export default function AdminPage() {
                     className="hidden"
                     onChange={(e) =>
                       handleUploadImage(e.target.files?.[0], (url) =>
-                        setEditingPartner({
-                          ...editingPartner,
-                          gallery: [...(editingPartner.gallery || []), url]
-                        })
+                        setEditingPartner((prev) => ({
+                          ...prev,
+                          image: prev.image || url,
+                          gallery: [...(prev.gallery || []), url]
+                        }))
                       )
                     }
                   />
@@ -2337,24 +2361,63 @@ export default function AdminPage() {
               </div>
 
               {(editingPartner.gallery || []).length > 0 && (
-                <div className="flex flex-wrap gap-2">
-                  {editingPartner.gallery.map((gUrl, idx) => (
-                    <div key={idx} className="relative w-24 h-16 rounded-xl overflow-hidden border">
-                      <img src={gUrl} alt="" className="w-full h-full object-cover" />
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setEditingPartner({
-                            ...editingPartner,
-                            gallery: editingPartner.gallery.filter((_, i) => i !== idx)
-                          })
-                        }
-                        className="absolute top-0.5 right-0.5 bg-red-600 text-white rounded-full p-0.5 cursor-pointer"
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                  {editingPartner.gallery.map((gUrl, idx) => {
+                    const isMain = editingPartner.image === gUrl;
+                    return (
+                      <div
+                        key={idx}
+                        className={`group relative aspect-[3/2] rounded-xl overflow-hidden border-2 transition-all ${
+                          isMain
+                            ? "border-teal-600 ring-2 ring-teal-500/30"
+                            : "border-slate-200 hover:border-teal-400"
+                        }`}
                       >
-                        <X className="w-3 h-3" />
-                      </button>
-                    </div>
-                  ))}
+                        <img
+                          src={gUrl}
+                          alt={`Foto ${idx + 1}`}
+                          className="w-full h-full object-cover"
+                        />
+
+                        {isMain ? (
+                          <span className="absolute top-1.5 left-1.5 inline-flex items-center gap-1 bg-teal-600 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full shadow">
+                            <Star className="w-2.5 h-2.5 fill-current" /> Principal
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => handleSetGalleryMainPhoto(gUrl, idx)}
+                            className="absolute inset-x-1.5 bottom-1.5 py-1 px-2 rounded-lg bg-slate-950/80 hover:bg-teal-600 text-white text-[10px] font-bold opacity-0 group-hover:opacity-100 focus:opacity-100 transition-all cursor-pointer text-center shadow"
+                          >
+                            Tornar Principal
+                          </button>
+                        )}
+
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setEditingPartner((prev) => {
+                              const nextGallery = (prev.gallery || []).filter(
+                                (_, i) => i !== idx
+                              );
+                              return {
+                                ...prev,
+                                gallery: nextGallery,
+                                image:
+                                  prev.image === gUrl
+                                    ? nextGallery[0] || ""
+                                    : prev.image
+                              };
+                            })
+                          }
+                          title="Remover foto da galeria"
+                          className="absolute top-1.5 right-1.5 bg-red-600 hover:bg-red-500 text-white rounded-full p-1 cursor-pointer shadow"
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      </div>
+                    );
+                  })}
                 </div>
               )}
             </div>
