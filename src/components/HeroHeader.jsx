@@ -125,24 +125,24 @@ export default function HeroHeader({ slides = [], lang = "pt" }) {
         {/* Conteúdo Central do Slide */}
         <div className="relative z-20 max-w-4xl mx-auto px-6 py-16 text-center flex flex-col items-center">
           {badge && (
-            <span className="px-4 py-1.5 rounded-full bg-teal-900/60 border border-teal-400/40 text-teal-200 text-xs sm:text-sm font-semibold tracking-wider mb-6 uppercase inline-flex items-center gap-2 backdrop-blur-md shadow-lg">
+            <span className="rota-subchamada px-4 py-1.5 rounded-full bg-teal-900/60 border border-teal-400/40 text-teal-200 text-xs sm:text-sm tracking-wider mb-6 uppercase inline-flex items-center gap-2 backdrop-blur-md shadow-lg">
               <MapPin className="w-4 h-4 text-teal-300 shrink-0" />
               {badge}
             </span>
           )}
 
-          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-white tracking-tight leading-tight mb-5 drop-shadow-xl">
+          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-bold text-white tracking-tight leading-tight mb-5 drop-shadow-xl">
             {title}
           </h1>
 
-          <p className="max-w-2xl text-base sm:text-xl text-teal-50/95 font-medium leading-relaxed mb-8 drop-shadow-md">
+          <p className="rota-subchamada max-w-2xl text-base sm:text-xl text-teal-50/95 leading-relaxed mb-8 drop-shadow-md">
             {subtitle}
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
             <a
               href="#experiencias"
-              className="px-7 py-3.5 rounded-full bg-teal-500 hover:bg-teal-400 text-teal-950 font-extrabold text-sm sm:text-base transition-all shadow-lg shadow-teal-500/30 hover:-translate-y-0.5"
+              className="px-7 py-3.5 rounded-full bg-teal-500 hover:bg-teal-400 text-teal-950 font-bold text-sm sm:text-base transition-all shadow-lg shadow-teal-500/30 hover:-translate-y-0.5"
             >
               {lang === "en" ? "Explore Experiences" : "Explorar Experiências"}
             </a>
