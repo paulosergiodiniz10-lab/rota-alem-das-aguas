@@ -40,6 +40,16 @@ function shuffleArray(list) {
   return arr;
 }
 
+function getYouTubeEmbedUrl(url) {
+  if (!url || typeof url !== "string") return null;
+  const trimmed = url.trim();
+  const match = trimmed.match(
+    /(?:youtube\.com\/(?:watch\?.*v=|embed\/|v\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/
+  );
+  if (!match || !match[1]) return null;
+  return `https://www.youtube.com/embed/${match[1]}?autoplay=1&rel=0`;
+}
+
 export default function HomeClient({ lang = "pt" }) {
   const isEn = lang === "en";
   const [slides, setSlides] = useState(DEFAULT_SLIDES);
@@ -194,6 +204,11 @@ export default function HomeClient({ lang = "pt" }) {
   const extraBanners = Array.isArray(homeConfig.extraBanners)
     ? homeConfig.extraBanners.filter((b) => b && b.image)
     : [];
+
+  const promoYouTubeEmbed = useMemo(
+    () => getYouTubeEmbedUrl(homeConfig.promoVideoUrl),
+    [homeConfig.promoVideoUrl]
+  );
 
   // Textos dinâmicos da Seção Nossa Essência (com fallback padrão)
   const essenciaBadge = isEn
@@ -542,14 +557,24 @@ export default function HomeClient({ lang = "pt" }) {
 
           <div className="aspect-video w-full rounded-3xl overflow-hidden bg-slate-950 shadow-xl border-4 border-white relative">
             {playPromoVideo ? (
-              <video
-                src={homeConfig.promoVideoUrl}
-                poster={optimizeCloudinaryUrl(homeConfig.promoVideoPoster, 960)}
-                controls
-                autoPlay
-                playsInline
-                className="w-full h-full object-cover"
-              />
+              promoYouTubeEmbed ? (
+                <iframe
+                  src={promoYouTubeEmbed}
+                  title="Descubra a Rota Além das Águas"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  allowFullScreen
+                  className="w-full h-full border-0"
+                />
+              ) : (
+                <video
+                  src={homeConfig.promoVideoUrl}
+                  poster={optimizeCloudinaryUrl(homeConfig.promoVideoPoster, 960)}
+                  controls
+                  autoPlay
+                  playsInline
+                  className="w-full h-full object-cover"
+                />
+              )
             ) : (
               <button
                 type="button"
