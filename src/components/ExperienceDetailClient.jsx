@@ -5,6 +5,7 @@ import Link from "next/link";
 import { collection, getDocs, query, where } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { DEFAULT_PARTNERS } from "@/lib/defaultData";
+import { optimizeCloudinaryUrl } from "@/lib/cloudinary";
 import { trackClick } from "@/lib/tracking";
 import Footer from "./Footer";
 import {
@@ -18,6 +19,9 @@ import {
   X,
   Image as ImageIcon
 } from "lucide-react";
+
+const BRAND_LOGO_WHITE_URL =
+  "https://peru-quetzal-392514.hostingersite.com/wp-content/uploads/2026/12/logo-site-bco.fw_.png";
 
 function parseVideoEmbed(url) {
   if (!url) return null;
@@ -90,7 +94,7 @@ export default function ExperienceDetailClient({ slug, lang = "pt" }) {
   if (!partner) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50 p-6 text-center">
-        <h1 className="text-2xl font-extrabold text-slate-900 mb-3">
+        <h1 className="text-2xl font-bold text-slate-900 mb-3">
           {isEn ? "Experience not found" : "Experiência não encontrada"}
         </h1>
         <Link
@@ -130,11 +134,11 @@ export default function ExperienceDetailClient({ slug, lang = "pt" }) {
             {isEn ? "Back to Route" : "Voltar à Rota"}
           </Link>
 
-          <Link href={isEn ? "/en" : "/"}>
+          <Link href={isEn ? "/en" : "/"} className="shrink-0">
             <img
-              src="https://rotaalemdasaguas.com.br/wp-content/uploads/2026/06/LOGO-OFICIAL-ROTA_BCO.fw_.png"
+              src={BRAND_LOGO_WHITE_URL}
               alt="Rota Além das Águas"
-              className="h-12 sm:h-14 w-auto object-contain"
+              className="max-h-12 sm:max-h-14 max-w-[170px] w-auto h-auto object-contain"
             />
           </Link>
 
@@ -161,7 +165,7 @@ export default function ExperienceDetailClient({ slug, lang = "pt" }) {
           <div className="grid grid-cols-1 lg:grid-cols-12 items-center">
             <div className="lg:col-span-6 aspect-[3/2] bg-slate-100 overflow-hidden">
               <img
-                src={partner.image}
+                src={optimizeCloudinaryUrl(partner.image, 1080)}
                 alt={name}
                 className="w-full h-full object-cover"
               />
@@ -170,22 +174,22 @@ export default function ExperienceDetailClient({ slug, lang = "pt" }) {
             <div className="lg:col-span-6 p-6 sm:p-10 flex flex-col justify-between space-y-6">
               <div>
                 <div className="flex flex-wrap items-center gap-2.5 mb-3">
-                  <span className="px-3.5 py-1 rounded-full bg-teal-50 text-teal-700 border border-teal-200/80 text-xs font-extrabold uppercase">
+                  <span className="rota-chamada px-3.5 py-1 rounded-full bg-teal-50 text-teal-700 border border-teal-200/80 text-xs uppercase">
                     {category}
                   </span>
                   {partner.city && (
-                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500">
+                    <span className="inline-flex items-center gap-1 text-xs font-bold text-slate-500">
                       <MapPin className="w-4 h-4 text-teal-600" />
                       {partner.city}
                     </span>
                   )}
                 </div>
 
-                <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-3">
+                <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight mb-3">
                   {name}
                 </h1>
 
-                <p className="text-slate-600 text-sm sm:text-base leading-relaxed whitespace-pre-line">
+                <p className="rota-subchamada text-slate-600 text-sm sm:text-base leading-relaxed whitespace-pre-line">
                   {fullDesc}
                 </p>
               </div>
@@ -251,7 +255,7 @@ export default function ExperienceDetailClient({ slug, lang = "pt" }) {
         {/* 2. GALERIA DE FOTOS (LOGO ABAIXO DA SEÇÃO PRINCIPAL) */}
         {photos.length > 0 && (
           <section className="mb-12">
-            <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 mb-5 flex items-center gap-2">
+            <h2 className="rota-chamada text-xl sm:text-2xl text-slate-900 mb-5 flex items-center gap-2">
               <ImageIcon className="w-5 h-5 text-teal-600" />
               {isEn ? "Photo Gallery" : "Galeria de Fotos"}
             </h2>
@@ -264,7 +268,7 @@ export default function ExperienceDetailClient({ slug, lang = "pt" }) {
                   className="aspect-[3/2] rounded-2xl overflow-hidden bg-slate-200 border border-slate-200/80 shadow-sm hover:opacity-90 transition-opacity cursor-pointer"
                 >
                   <img
-                    src={photoUrl}
+                    src={optimizeCloudinaryUrl(photoUrl, 600)}
                     alt={`${name} ${i + 1}`}
                     loading="lazy"
                     className="w-full h-full object-cover"
@@ -278,7 +282,7 @@ export default function ExperienceDetailClient({ slug, lang = "pt" }) {
         {/* 3. VÍDEOS DA EXPERIÊNCIA (ABAIXO DA GALERIA — YOUTUBE, SHORTS, DRIVE OU MP4) */}
         {videos.length > 0 && (
           <section>
-            <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 mb-5 flex items-center gap-2">
+            <h2 className="rota-chamada text-xl sm:text-2xl text-slate-900 mb-5 flex items-center gap-2">
               <Play className="w-5 h-5 text-teal-600 fill-current" />
               {isEn ? "Experience Videos" : "Vídeos da Experiência"}
             </h2>
@@ -333,7 +337,7 @@ export default function ExperienceDetailClient({ slug, lang = "pt" }) {
             <X className="w-6 h-6" />
           </button>
           <img
-            src={activePhoto}
+            src={optimizeCloudinaryUrl(activePhoto, 1400)}
             alt={name}
             className="max-h-[90vh] max-w-full rounded-2xl object-contain"
           />
