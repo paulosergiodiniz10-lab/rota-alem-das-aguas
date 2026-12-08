@@ -2,9 +2,60 @@
 @tailwind components;
 @tailwind utilities;
 
-html {
-  scroll-behavior: smooth;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+@layer base {
+  html,
+  body {
+    scroll-behavior: smooth;
+    font-family: Arial, Helvetica, sans-serif;
+    font-weight: 400;
+    font-style: normal;
+  }
+
+  /* Títulos em Arial Bold */
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  strong,
+  b {
+    font-family: Arial, Helvetica, sans-serif;
+    font-weight: 700;
+  }
+
+  /* Itálicos nativos em Arial Italic */
+  em,
+  i {
+    font-family: Arial, Helvetica, sans-serif;
+    font-style: italic;
+  }
+}
+
+/* Normalização dos pesos para Arial Regular (400) e Arial Bold (700) */
+.font-normal {
+  font-weight: 400;
+}
+
+.font-medium,
+.font-semibold,
+.font-bold,
+.font-extrabold,
+.font-black {
+  font-weight: 700;
+}
+
+/* Classes utilitárias para Chamadas da Rota Além das Águas */
+.rota-chamada {
+  font-family: Arial, Helvetica, sans-serif;
+  font-style: italic;
+  font-weight: 700; /* Arial Italic Bold */
+}
+
+.rota-subchamada {
+  font-family: Arial, Helvetica, sans-serif;
+  font-style: italic;
+  font-weight: 400; /* Arial Italic Regular */
 }
 
 .sombra-relevo {
