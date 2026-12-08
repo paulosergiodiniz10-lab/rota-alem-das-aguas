@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { doc, getDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
+import { optimizeCloudinaryUrl } from "@/lib/cloudinary";
 import Footer from "@/components/Footer";
 import {
   ArrowLeft,
@@ -15,6 +16,9 @@ import {
   Grid,
   MessageCircle
 } from "lucide-react";
+
+const BRAND_LOGO_WHITE_URL =
+  "https://peru-quetzal-392514.hostingersite.com/wp-content/uploads/2026/12/logo-site-bco.fw_.png";
 
 const DEFAULT_BOOK_PAGES = [
   "https://rotaalemdasaguas.com.br/wp-content/uploads/2026/06/1-scaled.jpg"
@@ -73,11 +77,11 @@ export default function BookExperienciasPage() {
             Voltar ao Início
           </Link>
 
-          <Link href="/">
+          <Link href="/" className="shrink-0">
             <img
-              src="https://rotaalemdasaguas.com.br/wp-content/uploads/2026/06/LOGO-OFICIAL-ROTA_BCO.fw_.png"
+              src={BRAND_LOGO_WHITE_URL}
               alt="Rota Além das Águas"
-              className="h-12 sm:h-14 w-auto object-contain"
+              className="max-h-12 sm:max-h-14 max-w-[170px] w-auto h-auto object-contain"
             />
           </Link>
 
@@ -95,14 +99,14 @@ export default function BookExperienciasPage() {
 
       <main className="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
         <div className="text-center max-w-2xl mx-auto mb-6">
-          <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-teal-50 border border-teal-200/80 text-teal-700 text-[11px] font-extrabold uppercase tracking-wider mb-2">
+          <span className="rota-chamada inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-teal-50 border border-teal-200/80 text-teal-700 text-[11px] uppercase tracking-wider mb-2">
             <BookOpen className="w-3.5 h-3.5" />
             Publicação Oficial
           </span>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
+          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">
             Book Digital de Experiências
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 mt-1">
+          <p className="rota-subchamada text-xs sm:text-sm text-slate-500 mt-1">
             Folheie as páginas abaixo para conhecer todos os roteiros, sabores e atrativos da Rota Além das Águas.
           </p>
         </div>
@@ -121,11 +125,11 @@ export default function BookExperienciasPage() {
                 : "border-slate-100 text-slate-700"
             }`}
           >
-            <div className="flex items-center gap-2 text-xs font-extrabold">
+            <div className="flex items-center gap-2 text-xs font-bold">
               <span className="px-3 py-1 rounded-full bg-teal-600 text-white">
                 Página {current + 1} de {pages.length}
               </span>
-              <span className="hidden sm:inline text-slate-400 font-medium">
+              <span className="rota-subchamada hidden sm:inline text-slate-400">
                 Use as setas para folhear
               </span>
             </div>
@@ -184,7 +188,7 @@ export default function BookExperienciasPage() {
                   }`}
                 >
                   <img
-                    src={imgUrl}
+                    src={optimizeCloudinaryUrl(imgUrl, 480)}
                     alt={`Página ${idx + 1}`}
                     loading="lazy"
                     className="w-full aspect-[16/11] object-cover"
@@ -215,7 +219,7 @@ export default function BookExperienciasPage() {
                   </div>
                 ) : (
                   <img
-                    src={pages[current]}
+                    src={optimizeCloudinaryUrl(pages[current], 1400)}
                     alt={`Book Rota Além das Águas - Página ${current + 1}`}
                     className={
                       isFullscreen
@@ -253,12 +257,12 @@ export default function BookExperienciasPage() {
                   }`}
                 >
                   <img
-                    src={thumb}
+                    src={optimizeCloudinaryUrl(thumb, 320)}
                     alt={`Miniatura ${idx + 1}`}
                     loading="lazy"
                     className="w-full h-full object-cover"
                   />
-                  <span className="absolute bottom-0.5 right-1 text-[10px] font-extrabold text-white drop-shadow">
+                  <span className="absolute bottom-0.5 right-1 text-[10px] font-bold text-white drop-shadow">
                     {idx + 1}
                   </span>
                 </button>
