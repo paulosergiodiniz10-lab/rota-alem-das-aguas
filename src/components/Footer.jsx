@@ -10,6 +10,8 @@ import { Instagram, MapPin, Compass } from "lucide-react";
 const FOOTER_CACHE_KEY = "rota_footer_cache_v1";
 const FOOTER_LOGO_URL =
   "https://peru-quetzal-392514.hostingersite.com/wp-content/uploads/2026/12/logo-site-bco.fw_.png";
+const DEFAULT_TOP_STRIP_URL =
+  "https://rotaalemdasaguas.com.br/wp-content/uploads/2026/06/rodape-scaled.jpg";
 
 export default function Footer({ lang = "pt", customConfig = null }) {
   const isEn = lang === "en";
@@ -51,9 +53,7 @@ export default function Footer({ lang = "pt", customConfig = null }) {
 
   const baseHome = isEn ? "/en" : "/";
   const logoSrc = cfg.logoUrl || FOOTER_LOGO_URL;
-  const topStripSrc =
-    cfg.topStripUrl ||
-    "https://rotaalemdasaguas.com.br/wp-content/uploads/2026/06/rodape-scaled.jpg";
+  const topStripSrc = cfg.topStripUrl || DEFAULT_TOP_STRIP_URL;
 
   return (
     <footer className="bg-teal-950 text-teal-100">
@@ -75,10 +75,10 @@ export default function Footer({ lang = "pt", customConfig = null }) {
               alt="Logo Rota Além das Águas"
               className="max-h-20 max-w-[220px] w-auto h-auto object-contain"
             />
-            <p className="text-sm text-teal-200/85 leading-relaxed max-w-sm">
+            <p className="rota-subchamada text-sm text-teal-200/85 leading-relaxed max-w-sm">
               {isEn ? cfg.descEn || cfg.descPt : cfg.descPt}
             </p>
-            <div className="flex items-center gap-2 text-xs text-teal-300 font-medium">
+            <div className="flex items-center gap-2 text-xs text-teal-300 font-bold">
               <MapPin className="w-4 h-4 shrink-0" />
               <span>{cfg.citiesText}</span>
             </div>
@@ -131,7 +131,7 @@ export default function Footer({ lang = "pt", customConfig = null }) {
             <h3 className="text-white font-bold uppercase tracking-wider text-xs">
               {isEn ? cfg.socialTitleEn || cfg.socialTitlePt : cfg.socialTitlePt}
             </h3>
-            <p className="text-sm text-teal-200/85">
+            <p className="rota-subchamada text-sm text-teal-200/85">
               {isEn ? cfg.socialDescEn || cfg.socialDescPt : cfg.socialDescPt}
             </p>
             {cfg.instagramUrl && (
@@ -139,7 +139,7 @@ export default function Footer({ lang = "pt", customConfig = null }) {
                 href={cfg.instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-teal-900/90 hover:bg-teal-800 text-white text-sm font-semibold border border-teal-700/50 transition-all shadow-sm"
+                className="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-teal-900/90 hover:bg-teal-800 text-white text-sm font-bold border border-teal-700/50 transition-all shadow-sm"
               >
                 <span className="w-6 h-6 rounded-full bg-gradient-to-tr from-amber-500 via-pink-600 to-purple-600 flex items-center justify-center text-white shrink-0 shadow-sm">
                   <Instagram className="w-3.5 h-3.5" />
@@ -161,7 +161,7 @@ export default function Footer({ lang = "pt", customConfig = null }) {
               href={cfg.devUrl || "https://ldsite.com.br"}
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-white transition-colors font-medium"
+              className="hover:text-white transition-colors"
             >
               Desenvolvido por <strong className="text-teal-300">{cfg.devName}</strong>
             </a>
