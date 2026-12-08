@@ -5,6 +5,7 @@ import Link from "next/link";
 import { collection, getDocs, query, orderBy } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { DEFAULT_PARTNERS } from "@/lib/defaultData";
+import { optimizeCloudinaryUrl } from "@/lib/cloudinary";
 import { trackClick } from "@/lib/tracking";
 import Footer from "@/components/Footer";
 import {
@@ -16,6 +17,9 @@ import {
   ArrowRight,
   Search
 } from "lucide-react";
+
+const BRAND_LOGO_WHITE_URL =
+  "https://peru-quetzal-392514.hostingersite.com/wp-content/uploads/2026/12/logo-site-bco.fw_.png";
 
 export default function CatalogoExperienciasPage() {
   const [partners, setPartners] = useState(DEFAULT_PARTNERS);
@@ -73,11 +77,11 @@ export default function CatalogoExperienciasPage() {
             <ArrowLeft className="w-4 h-4" />
             Voltar ao Início
           </Link>
-          <Link href="/">
+          <Link href="/" className="shrink-0">
             <img
-              src="https://rotaalemdasaguas.com.br/wp-content/uploads/2026/06/LOGO-OFICIAL-ROTA_BCO.fw_.png"
+              src={BRAND_LOGO_WHITE_URL}
               alt="Rota Além das Águas"
-              className="h-12 sm:h-14 w-auto object-contain"
+              className="max-h-12 sm:max-h-14 max-w-[170px] w-auto h-auto object-contain"
             />
           </Link>
           <span className="text-xs font-bold uppercase tracking-wider text-teal-300 hidden sm:inline">
@@ -88,14 +92,14 @@ export default function CatalogoExperienciasPage() {
 
       <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
         <div className="text-center max-w-2xl mx-auto mb-10">
-          <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-teal-50 border border-teal-200/80 text-teal-700 text-xs font-extrabold uppercase mb-3">
+          <span className="rota-chamada inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-teal-50 border border-teal-200/80 text-teal-700 text-xs uppercase mb-3">
             <BookOpen className="w-3.5 h-3.5" />
             Guia Digital Interativo
           </span>
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 mb-3">
+          <h1 className="text-3xl sm:text-4xl font-bold text-slate-900 mb-3">
             Catálogo de Experiências
           </h1>
-          <p className="text-slate-600 text-sm sm:text-base">
+          <p className="rota-subchamada text-slate-600 text-sm sm:text-base">
             Consulte todos os estabelecimentos credenciados da Rota Além das Águas, trace sua rota e fale diretamente pelo WhatsApp.
           </p>
         </div>
@@ -143,7 +147,7 @@ export default function CatalogoExperienciasPage() {
                 className="w-full sm:w-64 aspect-[3/2] shrink-0 bg-slate-100 block overflow-hidden"
               >
                 <img
-                  src={item.image}
+                  src={optimizeCloudinaryUrl(item.image, 640)}
                   alt={item.namePt}
                   loading="lazy"
                   className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
@@ -152,10 +156,10 @@ export default function CatalogoExperienciasPage() {
 
               <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between">
                 <div>
-                  <div className="flex items-center justify-between gap-2 text-[10px] font-extrabold text-teal-700 uppercase mb-1">
+                  <div className="flex items-center justify-between gap-2 text-[10px] font-bold text-teal-700 uppercase mb-1">
                     <span>{item.categoryPt}</span>
                     {item.city && (
-                      <span className="inline-flex items-center gap-1 text-slate-400 font-medium normal-case">
+                      <span className="inline-flex items-center gap-1 text-slate-400 font-normal normal-case">
                         <MapPin className="w-3 h-3 text-teal-600" />
                         {item.city}
                       </span>
@@ -179,7 +183,7 @@ export default function CatalogoExperienciasPage() {
                   <Link
                     href={`/experiencia/${item.slug}`}
                     onClick={() => trackClick(item.namePt, "Saiba Mais")}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200/70 text-xs font-semibold transition-colors"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200/70 text-xs font-bold transition-colors"
                   >
                     Saiba Mais
                     <ArrowRight className="w-3 h-3 text-slate-400" />
@@ -191,7 +195,7 @@ export default function CatalogoExperienciasPage() {
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={() => trackClick(item.namePt, "WhatsApp", true)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50/90 hover:bg-emerald-100/80 text-emerald-700 border border-emerald-200/70 text-xs font-semibold transition-colors"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50/90 hover:bg-emerald-100/80 text-emerald-700 border border-emerald-200/70 text-xs font-bold transition-colors"
                     >
                       <MessageCircle className="w-3.5 h-3.5 text-emerald-600" />
                       Zap
@@ -204,7 +208,7 @@ export default function CatalogoExperienciasPage() {
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={() => trackClick(item.namePt, "Como Chegar", true)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-sky-50/80 hover:bg-sky-100 text-sky-600 border border-sky-100/80 text-xs font-semibold transition-colors ml-auto"
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-sky-50/80 hover:bg-sky-100 text-sky-600 border border-sky-100/80 text-xs font-bold transition-colors ml-auto"
                     >
                       <Navigation className="w-3.5 h-3.5" />
                       Mapa
