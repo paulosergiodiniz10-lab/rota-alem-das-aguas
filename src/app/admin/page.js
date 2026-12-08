@@ -1479,10 +1479,11 @@ export default function AdminPage() {
 
               <div>
                 <label className="block text-xs font-extrabold text-slate-800 mb-1">
-                  URL Vídeo Horizontal • Proporção: <span className="px-2 py-0.5 rounded bg-purple-700 text-white">16:9 (1920 x 1080 px)</span>
+                  URL Vídeo Horizontal (YouTube ou link direto .mp4) • Proporção: <span className="px-2 py-0.5 rounded bg-purple-700 text-white">16:9 (1920 x 1080 px)</span>
                 </label>
                 <input
-                  type="text"
+                  type="url"
+                  placeholder="https://www.youtube.com/watch?v=... ou https://.../video.mp4"
                   value={homeConfig.promoVideoUrl}
                   onChange={(e) =>
                     setHomeConfig({ ...homeConfig, promoVideoUrl: e.target.value })
@@ -2387,7 +2388,7 @@ export default function AdminPage() {
                           <button
                             type="button"
                             onClick={() => handleSetGalleryMainPhoto(gUrl, idx)}
-                            className="absolute inset-x-1.5 bottom-1.5 py-1 px-2 rounded-lg bg-slate-950/80 hover:bg-teal-600 text-white text-[10px] font-bold opacity-0 group-hover:opacity-100 focus:opacity-100 transition-all cursor-pointer text-center shadow"
+                            className="absolute inset-x-1.5 bottom-1.5 py-1 px-2 rounded-lg bg-slate-950/85 hover:bg-teal-600 text-white text-[10px] font-bold opacity-95 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 transition-all cursor-pointer text-center shadow"
                           >
                             Tornar Principal
                           </button>
