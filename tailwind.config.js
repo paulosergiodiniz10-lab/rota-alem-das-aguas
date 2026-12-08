@@ -7,18 +7,21 @@ module.exports = {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ["Arial", "Helvetica", "sans-serif"],
+      },
       colors: {
         teal: {
-          50: '#f0fdfa',
-          100: '#ccfbf1',
-          300: '#5eead4',
-          400: '#2dd4bf',
-          500: '#14b8a6',
-          600: '#0d9488',
-          900: '#134e4a',
-          950: '#042f2e',
-        }
-      }
+          50: "#f0fdfa",
+          100: "#ccfbf1",
+          300: "#5eead4",
+          400: "#2dd4bf",
+          500: "#14b8a6",
+          600: "#0d9488",
+          900: "#134e4a",
+          950: "#042f2e",
+        },
+      },
     },
   },
   plugins: [],
