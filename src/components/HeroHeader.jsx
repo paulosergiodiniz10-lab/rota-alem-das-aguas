@@ -4,8 +4,8 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, MapPin } from "lucide-react";
 
-const CLOUDINARY_LOGO_URL =
-  "https://res.cloudinary.com/lk47ibsw/image/upload/v1796516314/rotas-site.fw.png";
+const HEADER_LOGO_URL =
+  "https://peru-quetzal-392514.hostingersite.com/wp-content/uploads/2026/12/logo-site-bco.fw_.png";
 
 export default function HeroHeader({ slides = [], lang = "pt" }) {
   const [current, setCurrent] = useState(0);
@@ -36,7 +36,7 @@ export default function HeroHeader({ slides = [], lang = "pt" }) {
 
   return (
     <header className="relative bg-teal-950 text-white overflow-hidden">
-      {/* Barra Superior com Logo Oficial limpa (sem sombra) e Bandeiras PT / EN */}
+      {/* Barra Superior com Logo Oficial e Bandeiras PT / EN */}
       <nav className="relative z-30 bg-teal-950 border-b border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-24 sm:h-28 flex items-center justify-between gap-4">
           <Link
@@ -45,14 +45,9 @@ export default function HeroHeader({ slides = [], lang = "pt" }) {
             title="Rota Além das Águas"
           >
             <img
-              src={CLOUDINARY_LOGO_URL}
+              src={HEADER_LOGO_URL}
               alt="Logo Rota Além das Águas"
-              onError={(e) => {
-                if (e.currentTarget.src !== CLOUDINARY_LOGO_URL) {
-                  e.currentTarget.src = CLOUDINARY_LOGO_URL;
-                }
-              }}
-              className="h-16 sm:h-20 w-auto object-contain"
+              className="max-h-16 sm:max-h-20 max-w-[190px] sm:max-w-[230px] w-auto h-auto object-contain"
             />
           </Link>
 
