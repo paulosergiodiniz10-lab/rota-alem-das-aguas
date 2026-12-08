@@ -30,6 +30,8 @@ import {
 } from "lucide-react";
 
 const CACHE_KEY = "rota_home_cache_v1";
+const BRAND_LOGO_WHITE_URL =
+  "https://peru-quetzal-392514.hostingersite.com/wp-content/uploads/2026/12/logo-site-bco.fw_.png";
 
 function shuffleArray(list) {
   const arr = [...list];
@@ -210,6 +212,11 @@ export default function HomeClient({ lang = "pt" }) {
     [homeConfig.promoVideoUrl]
   );
 
+  const modalYouTubeEmbed = useMemo(
+    () => (videoModal ? getYouTubeEmbedUrl(videoModal.url) : null),
+    [videoModal]
+  );
+
   // Textos dinâmicos da Seção Nossa Essência (com fallback padrão)
   const essenciaBadge = isEn
     ? homeConfig.essenciaBadgeEn || "OUR ESSENCE"
@@ -263,7 +270,7 @@ export default function HomeClient({ lang = "pt" }) {
                 <button
                   key={cat}
                   onClick={() => setSelectedCategory(cat)}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
                     selectedCategory === cat
                       ? "bg-teal-600 text-white shadow-sm"
                       : "bg-white text-slate-600 border border-slate-200/80 hover:border-teal-400"
@@ -330,7 +337,7 @@ export default function HomeClient({ lang = "pt" }) {
                         <Link
                           href={detailHref}
                           onClick={() => trackClick(item.namePt, "Saiba Mais")}
-                          className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200/70 text-xs font-semibold transition-colors"
+                          className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200/70 text-xs font-bold transition-colors"
                         >
                           {isEn ? "Learn More" : "Saiba Mais"}
                           <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
@@ -342,7 +349,7 @@ export default function HomeClient({ lang = "pt" }) {
                             target="_blank"
                             rel="noopener noreferrer"
                             onClick={() => trackClick(item.namePt, "WhatsApp", true)}
-                            className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-emerald-50/90 hover:bg-emerald-100/80 text-emerald-700 border border-emerald-200/70 text-xs font-semibold transition-colors"
+                            className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-emerald-50/90 hover:bg-emerald-100/80 text-emerald-700 border border-emerald-200/70 text-xs font-bold transition-colors"
                           >
                             <MessageCircle className="w-3.5 h-3.5 text-emerald-600" />
                             WhatsApp
@@ -425,7 +432,7 @@ export default function HomeClient({ lang = "pt" }) {
             <div className="relative overflow-hidden rounded-2xl bg-white border border-slate-200/80 px-6 sm:px-12 py-6 shadow-sm flex flex-col md:flex-row items-center justify-between gap-6">
               <div className="flex items-center gap-4">
                 <img
-                  src="https://rotaalemdasaguas.com.br/wp-content/uploads/2026/06/LOGO-OFICIAL-ROTA_BCO.fw_.png"
+                  src={BRAND_LOGO_WHITE_URL}
                   alt="Rota Além das Águas"
                   loading="lazy"
                   className="h-14 w-auto object-contain bg-teal-950 p-2 rounded-xl"
@@ -433,10 +440,10 @@ export default function HomeClient({ lang = "pt" }) {
               </div>
 
               <div className="text-center">
-                <p className="text-2xl sm:text-3xl font-black tracking-tight text-blue-900 leading-none">
+                <p className="text-2xl sm:text-3xl font-bold tracking-tight text-blue-900 leading-none">
                   NOVAS
                 </p>
-                <p className="text-2xl sm:text-3xl font-black tracking-tight text-orange-500 leading-tight">
+                <p className="text-2xl sm:text-3xl font-bold tracking-tight text-orange-500 leading-tight">
                   ADESÕES
                 </p>
                 <div className="w-24 h-0.5 bg-teal-400/50 mx-auto mt-1.5 rounded-full" />
@@ -451,14 +458,16 @@ export default function HomeClient({ lang = "pt" }) {
                     <p className="text-xs font-bold text-emerald-600">
                       {isEn ? "Important guidelines" : "Orientações importantes"}
                     </p>
-                    <p className="text-[11px] text-slate-500">Rota Além das Águas</p>
+                    <p className="rota-subchamada text-[11px] text-slate-500">
+                      Rota Além das Águas
+                    </p>
                   </div>
                 </div>
                 <a
                   href={homeConfig.bannerAdesoesLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-6 py-2.5 rounded-full bg-blue-900 hover:bg-blue-800 text-white text-xs font-extrabold uppercase tracking-wider transition-colors"
+                  className="px-6 py-2.5 rounded-full bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold uppercase tracking-wider transition-colors"
                 >
                   {isEn ? "Register ›" : "Cadastre-se ›"}
                 </a>
@@ -490,13 +499,13 @@ export default function HomeClient({ lang = "pt" }) {
                   <span className="rounded-full bg-sky-300" />
                 </div>
                 <div>
-                  <span className="block text-[11px] font-bold tracking-[0.2em] uppercase text-sky-100">
+                  <span className="rota-subchamada block text-[11px] tracking-[0.2em] uppercase text-sky-100">
                     {isEn ? "EXPERIENCE CATALOG" : "CATÁLOGO DE"}
                   </span>
-                  <h3 className="text-2xl sm:text-3xl font-black tracking-tight leading-tight">
+                  <h3 className="text-2xl sm:text-3xl font-bold tracking-tight leading-tight">
                     {isEn ? "ROTA ALÉM DAS ÁGUAS" : "EXPERIÊNCIAS"}
                   </h3>
-                  <span className="block text-xs font-semibold tracking-[0.18em] uppercase text-sky-100 mt-0.5">
+                  <span className="block text-xs font-bold tracking-[0.18em] uppercase text-sky-100 mt-0.5">
                     {isEn ? "OFFICIAL GUIDE" : "ROTA ALÉM DAS ÁGUAS"}
                   </span>
                 </div>
@@ -504,7 +513,7 @@ export default function HomeClient({ lang = "pt" }) {
 
               <Link
                 href={bookHref}
-                className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-white hover:bg-sky-50 text-blue-800 text-xs font-extrabold uppercase tracking-wider shadow transition-all"
+                className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-white hover:bg-sky-50 text-blue-800 text-xs font-bold uppercase tracking-wider shadow transition-all"
               >
                 {isEn ? "Explore" : "Conhecer"}
                 <ArrowRight className="w-4 h-4" />
@@ -532,12 +541,12 @@ export default function HomeClient({ lang = "pt" }) {
 
         {/* 3. SEÇÃO DO VÍDEO HORIZONTAL */}
         <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-14 text-center">
-          <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-teal-50 border border-teal-200/80 text-teal-700 text-[11px] font-extrabold uppercase tracking-wider mb-3">
+          <span className="rota-chamada inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-teal-50 border border-teal-200/80 text-teal-700 text-[11px] uppercase tracking-wider mb-3">
             <Play className="w-3 h-3 fill-current" />
             {isEn ? "PRESS PLAY" : "DÊ O PLAY"}
           </span>
 
-          <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mb-3">
+          <h2 className="text-2xl sm:text-4xl font-bold text-slate-900 tracking-tight mb-3">
             {isEn ? (
               <>
                 Feel the Energy of <span className="text-teal-600">Our Region</span>
@@ -549,7 +558,7 @@ export default function HomeClient({ lang = "pt" }) {
             )}
           </h2>
 
-          <p className="text-slate-500 text-sm sm:text-base max-w-xl mx-auto mb-8">
+          <p className="rota-subchamada text-slate-500 text-sm sm:text-base max-w-xl mx-auto mb-8">
             {isEn
               ? "Get ready to live unforgettable moments. Watch the video and feel a bit of what awaits you at Rota Além das Águas."
               : "Prepare-se para viver momentos inesquecíveis. Assista ao vídeo e sinta um pouco do que espera por você na Rota Além das Águas."}
@@ -611,16 +620,20 @@ export default function HomeClient({ lang = "pt" }) {
           <div className="absolute inset-0 bg-gradient-to-r from-slate-900/75 via-teal-950/65 to-slate-900/75" />
 
           <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 text-center">
-            <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight mb-4 drop-shadow">
+            <h2 className="text-2xl sm:text-4xl font-bold tracking-tight leading-tight mb-4 drop-shadow">
               {isEn ? (
                 <>
                   Much more than a destination,
-                  <span className="block text-teal-300">a complete experience.</span>
+                  <span className="rota-chamada block text-teal-300">
+                    a complete experience.
+                  </span>
                 </>
               ) : (
                 <>
                   Muito mais que um destino,
-                  <span className="block text-teal-300">uma experiência completa.</span>
+                  <span className="rota-chamada block text-teal-300">
+                    uma experiência completa.
+                  </span>
                 </>
               )}
             </h2>
@@ -635,7 +648,7 @@ export default function HomeClient({ lang = "pt" }) {
         {/* 5. SEÇÃO COMO CHEGAR */}
         <section id="como-chegar" className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
           <div className="text-center max-w-xl mx-auto mb-12">
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-2">
+            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-2">
               {isEn ? (
                 <>
                   How to <span className="text-teal-600">Get Here</span>
@@ -646,7 +659,7 @@ export default function HomeClient({ lang = "pt" }) {
                 </>
               )}
             </h2>
-            <p className="text-xs sm:text-sm text-slate-500">
+            <p className="rota-subchamada text-xs sm:text-sm text-slate-500">
               {isEn
                 ? "Plan your trip and discover the best routes and distances from major capitals."
                 : "Planeje sua viagem e descubra as melhores rotas e distâncias para chegar à nossa região a partir das principais capitais."}
@@ -658,7 +671,7 @@ export default function HomeClient({ lang = "pt" }) {
               {capitalRoutes.map((route) => (
                 <div key={route.city} className="relative">
                   <span className="w-5 h-5 rounded-full bg-white border-4 border-teal-500 absolute -left-[35px] top-0.5 shadow-sm" />
-                  <h3 className="text-base font-extrabold text-slate-900">
+                  <h3 className="text-base font-bold text-slate-900">
                     {route.city}
                   </h3>
                   <p className="text-xs font-bold text-teal-600 flex items-center gap-1 mt-0.5">
@@ -701,10 +714,10 @@ export default function HomeClient({ lang = "pt" }) {
             </div>
 
             <div className="text-center sm:text-left">
-              <span className="text-[11px] font-extrabold uppercase tracking-widest text-teal-300">
+              <span className="rota-chamada text-[11px] uppercase tracking-widest text-teal-300">
                 {isEn ? "DID YOU KNOW?" : "VOCÊ SABIA?"}
               </span>
-              <h3 className="text-2xl sm:text-3xl font-extrabold tracking-tight mt-0.5 mb-2 drop-shadow-sm">
+              <h3 className="text-2xl sm:text-3xl font-bold tracking-tight mt-0.5 mb-2 drop-shadow-sm">
                 {isEn
                   ? "Daily flights straight to paradise!"
                   : "Voos diários direto para o paraíso!"}
@@ -722,12 +735,12 @@ export default function HomeClient({ lang = "pt" }) {
         <section id="nossa-essencia" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             <div className="lg:col-span-6 space-y-4">
-              <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-teal-50 border border-teal-200/80 text-teal-700 text-[11px] font-extrabold uppercase tracking-wider">
+              <span className="rota-chamada inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-teal-50 border border-teal-200/80 text-teal-700 text-[11px] uppercase tracking-wider">
                 <Sparkles className="w-3.5 h-3.5" />
                 {essenciaBadge}
               </span>
 
-              <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-900 leading-tight">
+              <h2 className="text-2xl sm:text-4xl font-bold text-slate-900 leading-tight">
                 {essenciaTitleStart}{" "}
                 <span className="text-teal-600">{essenciaTitleHighlight}</span>{" "}
                 {essenciaTitleEnd}
@@ -761,7 +774,7 @@ export default function HomeClient({ lang = "pt" }) {
         <section className="bg-white border-t border-slate-200/70 py-14">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-8">
-              <h3 className="text-xs font-extrabold uppercase tracking-widest text-teal-600">
+              <h3 className="text-xs font-bold uppercase tracking-widest text-teal-600">
                 {isEn ? "PARTNER AGENCIES" : "AGÊNCIAS PARCEIRAS"}
               </h3>
               <div className="w-8 h-0.5 bg-teal-500 mx-auto mt-1.5 rounded-full" />
@@ -823,7 +836,7 @@ export default function HomeClient({ lang = "pt" }) {
             </div>
 
             <div className="text-center mb-8 pt-6 border-t border-slate-100">
-              <h3 className="text-xs font-extrabold uppercase tracking-widest text-slate-400">
+              <h3 className="text-xs font-bold uppercase tracking-widest text-slate-400">
                 {isEn ? "OFFICIAL SPONSORSHIP" : "PATROCÍNIO OFICIAL"}
               </h3>
               <div className="w-8 h-0.5 bg-teal-500 mx-auto mt-1.5 rounded-full" />
@@ -847,11 +860,11 @@ export default function HomeClient({ lang = "pt" }) {
                     />
                   ) : (
                     <>
-                      <p className="text-sm font-black tracking-tight">
+                      <p className="text-sm font-bold tracking-tight">
                         <span className="text-blue-900">ANUNCIE </span>
                         <span className="text-orange-500">AQUI</span>
                       </p>
-                      <p className="text-[10px] text-slate-500 mt-1 max-w-[180px]">
+                      <p className="rota-subchamada text-[10px] text-slate-500 mt-1 max-w-[180px]">
                         Sua marca pode estar neste espaço! Alcance milhares de turistas na região.
                       </p>
                     </>
@@ -865,7 +878,7 @@ export default function HomeClient({ lang = "pt" }) {
                 href={homeConfig.anuncieWhatsApp}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-extrabold shadow-sm transition-colors"
+                className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold shadow-sm transition-colors"
               >
                 <MessageCircle className="w-4 h-4" />
                 {isEn ? "Advertise Here" : "Anuncie Aqui"}
@@ -878,7 +891,7 @@ export default function HomeClient({ lang = "pt" }) {
         <section className="bg-slate-50 pt-12 pb-14 border-t border-slate-200/60">
           <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-8">
-              <h3 className="text-xs font-extrabold uppercase tracking-widest text-slate-400">
+              <h3 className="text-xs font-bold uppercase tracking-widest text-slate-400">
                 {isEn ? "INSTITUTIONAL SUPPORT" : "APOIO"}
               </h3>
               <div className="w-8 h-0.5 bg-teal-500 mx-auto mt-1.5 rounded-full" />
@@ -896,7 +909,7 @@ export default function HomeClient({ lang = "pt" }) {
                         className="max-h-full max-w-full object-contain"
                       />
                     ) : (
-                      <span className="text-xs font-extrabold text-slate-400">
+                      <span className="text-xs font-bold text-slate-400">
                         {sup.name}
                       </span>
                     )}
@@ -933,13 +946,23 @@ export default function HomeClient({ lang = "pt" }) {
               </button>
             </div>
             <div className="aspect-[9/16] bg-black">
-              <video
-                src={videoModal.url}
-                controls
-                autoPlay
-                playsInline
-                className="w-full h-full object-cover"
-              />
+              {modalYouTubeEmbed ? (
+                <iframe
+                  src={modalYouTubeEmbed}
+                  title={videoModal.title}
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  allowFullScreen
+                  className="w-full h-full border-0"
+                />
+              ) : (
+                <video
+                  src={videoModal.url}
+                  controls
+                  autoPlay
+                  playsInline
+                  className="w-full h-full object-cover"
+                />
+              )}
             </div>
           </div>
         </div>
