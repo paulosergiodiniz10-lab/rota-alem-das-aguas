@@ -8,8 +8,8 @@ import { DEFAULT_FOOTER_CONFIG } from "@/lib/defaultData";
 import { Instagram, MapPin, Compass } from "lucide-react";
 
 const FOOTER_CACHE_KEY = "rota_footer_cache_v1";
-const CLOUDINARY_LOGO_URL =
-  "https://res.cloudinary.com/lk47ibsw/image/upload/v1796516314/rotas-site.fw.png";
+const FOOTER_LOGO_URL =
+  "https://peru-quetzal-392514.hostingersite.com/wp-content/uploads/2026/12/logo-site-bco.fw_.png";
 
 export default function Footer({ lang = "pt", customConfig = null }) {
   const isEn = lang === "en";
@@ -50,7 +50,7 @@ export default function Footer({ lang = "pt", customConfig = null }) {
   }, [customConfig]);
 
   const baseHome = isEn ? "/en" : "/";
-  const logoSrc = cfg.logoUrl || CLOUDINARY_LOGO_URL;
+  const logoSrc = cfg.logoUrl || FOOTER_LOGO_URL;
   const topStripSrc =
     cfg.topStripUrl ||
     "https://rotaalemdasaguas.com.br/wp-content/uploads/2026/06/rodape-scaled.jpg";
@@ -73,12 +73,7 @@ export default function Footer({ lang = "pt", customConfig = null }) {
             <img
               src={logoSrc}
               alt="Logo Rota Além das Águas"
-              onError={(e) => {
-                if (e.currentTarget.src !== CLOUDINARY_LOGO_URL) {
-                  e.currentTarget.src = CLOUDINARY_LOGO_URL;
-                }
-              }}
-              className="h-20 w-auto object-contain"
+              className="max-h-20 max-w-[220px] w-auto h-auto object-contain"
             />
             <p className="text-sm text-teal-200/85 leading-relaxed max-w-sm">
               {isEn ? cfg.descEn || cfg.descPt : cfg.descPt}
