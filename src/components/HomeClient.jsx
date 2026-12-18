@@ -217,7 +217,6 @@ export default function HomeClient({ lang = "pt" }) {
     [videoModal]
   );
 
-  // Textos dinâmicos da Seção Nossa Essência (com fallback padrão)
   const essenciaBadge = isEn
     ? homeConfig.essenciaBadgeEn || "OUR ESSENCE"
     : homeConfig.essenciaBadgePt || "NOSSA ESSÊNCIA";
@@ -261,6 +260,7 @@ export default function HomeClient({ lang = "pt" }) {
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder={isEn ? "Search experience..." : "Buscar experiência..."}
+                aria-label={isEn ? "Search experience" : "Buscar experiência"}
                 className="w-full pl-10 pr-4 py-2 rounded-full bg-white border border-slate-200/90 text-xs sm:text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500/40"
               />
             </div>
@@ -272,8 +272,8 @@ export default function HomeClient({ lang = "pt" }) {
                   onClick={() => setSelectedCategory(cat)}
                   className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
                     selectedCategory === cat
-                      ? "bg-teal-600 text-white shadow-sm"
-                      : "bg-white text-slate-600 border border-slate-200/80 hover:border-teal-400"
+                      ? "bg-teal-700 text-white shadow-sm"
+                      : "bg-white text-slate-700 border border-slate-200/80 hover:border-teal-400"
                   }`}
                 >
                   {cat === "ALL" ? (isEn ? "All" : "Todas") : cat}
@@ -303,16 +303,19 @@ export default function HomeClient({ lang = "pt" }) {
                   <Link
                     href={detailHref}
                     onClick={() => trackClick(item.namePt, "Saiba Mais")}
+                    aria-label={name}
                     className="relative aspect-[3/2] w-full overflow-hidden bg-slate-100 block"
                   >
                     <img
-                      src={optimizeCloudinaryUrl(item.image, 640)}
+                      src={optimizeCloudinaryUrl(item.image, 560)}
                       alt={name}
+                      width={660}
+                      height={440}
                       loading={idx < 3 ? "eager" : "lazy"}
                       decoding="async"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
-                    <span className="absolute top-3 right-3 px-3 py-1 rounded-full bg-white/95 text-slate-700 text-[10px] font-bold uppercase tracking-wider shadow-sm">
+                    <span className="absolute top-3 right-3 px-3 py-1 rounded-full bg-slate-900/85 text-white text-[10px] font-bold uppercase tracking-wider shadow-sm">
                       {category}
                     </span>
                   </Link>
@@ -327,7 +330,7 @@ export default function HomeClient({ lang = "pt" }) {
                           {name}
                         </h3>
                       </Link>
-                      <p className="text-xs text-slate-500 leading-relaxed line-clamp-3 mb-4">
+                      <p className="text-xs text-slate-600 leading-relaxed line-clamp-3 mb-4">
                         {shortDesc}
                       </p>
                     </div>
@@ -337,10 +340,10 @@ export default function HomeClient({ lang = "pt" }) {
                         <Link
                           href={detailHref}
                           onClick={() => trackClick(item.namePt, "Saiba Mais")}
-                          className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200/70 text-xs font-bold transition-colors"
+                          className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-800 border border-slate-200/70 text-xs font-bold transition-colors"
                         >
                           {isEn ? "Learn More" : "Saiba Mais"}
-                          <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
+                          <ArrowRight className="w-3.5 h-3.5 text-slate-500" />
                         </Link>
 
                         {item.whatsapp && (
@@ -349,16 +352,16 @@ export default function HomeClient({ lang = "pt" }) {
                             target="_blank"
                             rel="noopener noreferrer"
                             onClick={() => trackClick(item.namePt, "WhatsApp", true)}
-                            className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-emerald-50/90 hover:bg-emerald-100/80 text-emerald-700 border border-emerald-200/70 text-xs font-bold transition-colors"
+                            className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200/70 text-xs font-bold transition-colors"
                           >
-                            <MessageCircle className="w-3.5 h-3.5 text-emerald-600" />
+                            <MessageCircle className="w-3.5 h-3.5 text-emerald-700" />
                             WhatsApp
                           </a>
                         )}
                       </div>
 
                       <div className="flex items-center justify-between px-1">
-                        <span className="text-[11px] text-slate-400 truncate">
+                        <span className="text-[11px] text-slate-600 truncate">
                           {item.city}
                         </span>
 
@@ -371,7 +374,8 @@ export default function HomeClient({ lang = "pt" }) {
                                 setVideoModal({ title: name, url: item.video });
                               }}
                               title={isEn ? "Watch Video" : "Assistir Vídeo"}
-                              className="w-7 h-7 rounded-lg bg-rose-50/80 hover:bg-rose-100 text-rose-500 border border-rose-100/80 flex items-center justify-center transition-colors cursor-pointer"
+                              aria-label={`${isEn ? "Watch video of" : "Assistir vídeo de"} ${name}`}
+                              className="w-7 h-7 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200/80 flex items-center justify-center transition-colors cursor-pointer"
                             >
                               <Play className="w-3 h-3 fill-current" />
                             </button>
@@ -384,7 +388,8 @@ export default function HomeClient({ lang = "pt" }) {
                               rel="noopener noreferrer"
                               onClick={() => trackClick(item.namePt, "Como Chegar", true)}
                               title={isEn ? "Directions" : "Como Chegar"}
-                              className="w-7 h-7 rounded-lg bg-sky-50/80 hover:bg-sky-100 text-sky-600 border border-sky-100/80 flex items-center justify-center transition-colors"
+                              aria-label={`${isEn ? "Directions to" : "Como chegar a"} ${name}`}
+                              className="w-7 h-7 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200/80 flex items-center justify-center transition-colors"
                             >
                               <MapPin className="w-3.5 h-3.5" />
                             </a>
@@ -397,7 +402,8 @@ export default function HomeClient({ lang = "pt" }) {
                               rel="noopener noreferrer"
                               onClick={() => trackClick(item.namePt, "Instagram")}
                               title="Instagram"
-                              className="w-7 h-7 rounded-lg bg-pink-50/80 hover:bg-pink-100 text-pink-600 border border-pink-100/80 flex items-center justify-center transition-colors"
+                              aria-label={`Instagram de ${name}`}
+                              className="w-7 h-7 rounded-lg bg-pink-50 hover:bg-pink-100 text-pink-700 border border-pink-200/80 flex items-center justify-center transition-colors"
                             >
                               <Instagram className="w-3.5 h-3.5" />
                             </a>
@@ -419,13 +425,16 @@ export default function HomeClient({ lang = "pt" }) {
               href={homeConfig.bannerAdesoesLink || "#"}
               target={homeConfig.bannerAdesoesLink?.startsWith("http") ? "_blank" : undefined}
               rel="noopener noreferrer"
-              className="block w-full max-h-[200px] rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-shadow"
+              aria-label="Novas Adesões - Rota Além das Águas"
+              className="block w-full h-[160px] sm:h-[200px] rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-shadow"
             >
               <img
-                src={optimizeCloudinaryUrl(homeConfig.bannerAdesoesImg, 1200)}
+                src={optimizeCloudinaryUrl(homeConfig.bannerAdesoesImg, 960)}
                 alt="Novas Adesões - Rota Além das Águas"
+                width={1200}
+                height={200}
                 loading="lazy"
-                className="w-full h-full max-h-[200px] object-cover object-center"
+                className="w-full h-full object-cover object-center"
               />
             </a>
           ) : (
@@ -434,6 +443,8 @@ export default function HomeClient({ lang = "pt" }) {
                 <img
                   src={BRAND_LOGO_WHITE_URL}
                   alt="Rota Além das Águas"
+                  width={153}
+                  height={112}
                   loading="lazy"
                   className="h-14 w-auto object-contain bg-teal-950 p-2 rounded-xl"
                 />
@@ -443,22 +454,22 @@ export default function HomeClient({ lang = "pt" }) {
                 <p className="text-2xl sm:text-3xl font-bold tracking-tight text-blue-900 leading-none">
                   NOVAS
                 </p>
-                <p className="text-2xl sm:text-3xl font-bold tracking-tight text-orange-500 leading-tight">
+                <p className="text-2xl sm:text-3xl font-bold tracking-tight text-orange-600 leading-tight">
                   ADESÕES
                 </p>
-                <div className="w-24 h-0.5 bg-teal-400/50 mx-auto mt-1.5 rounded-full" />
+                <div className="w-24 h-0.5 bg-teal-500/50 mx-auto mt-1.5 rounded-full" />
               </div>
 
               <div className="flex flex-col sm:flex-row items-center gap-4">
                 <div className="flex items-center gap-2.5 text-left">
-                  <div className="w-10 h-10 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0">
+                  <div className="w-10 h-10 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0">
                     <ClipboardCheck className="w-5 h-5" />
                   </div>
                   <div>
-                    <p className="text-xs font-bold text-emerald-600">
+                    <p className="text-xs font-bold text-emerald-700">
                       {isEn ? "Important guidelines" : "Orientações importantes"}
                     </p>
-                    <p className="rota-subchamada text-[11px] text-slate-500">
+                    <p className="rota-subchamada text-[11px] text-slate-600">
                       Rota Além das Águas
                     </p>
                   </div>
@@ -480,17 +491,20 @@ export default function HomeClient({ lang = "pt" }) {
               href={bookHref}
               target={bookHref.startsWith("http") ? "_blank" : undefined}
               rel="noopener noreferrer"
-              className="block w-full max-h-[200px] rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-shadow"
+              aria-label="Catálogo / Book de Experiências"
+              className="block w-full h-[160px] sm:h-[200px] rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-shadow"
             >
               <img
-                src={optimizeCloudinaryUrl(homeConfig.bannerCatalogoImg, 1200)}
+                src={optimizeCloudinaryUrl(homeConfig.bannerCatalogoImg, 960)}
                 alt="Catálogo / Book de Experiências"
+                width={1200}
+                height={200}
                 loading="lazy"
-                className="w-full h-full max-h-[200px] object-cover object-center"
+                className="w-full h-full object-cover object-center"
               />
             </a>
           ) : (
-            <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-sky-700 via-blue-600 to-cyan-600 px-6 sm:px-12 py-7 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-6 text-white">
+            <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-sky-800 via-blue-700 to-cyan-700 px-6 sm:px-12 py-7 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-6 text-white">
               <div className="flex items-center gap-5">
                 <div className="hidden sm:grid grid-cols-2 gap-1 w-12 h-16 shrink-0 opacity-90">
                   <span className="rounded-full bg-cyan-300" />
@@ -513,7 +527,7 @@ export default function HomeClient({ lang = "pt" }) {
 
               <Link
                 href={bookHref}
-                className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-white hover:bg-sky-50 text-blue-800 text-xs font-bold uppercase tracking-wider shadow transition-all"
+                className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-white hover:bg-sky-50 text-blue-900 text-xs font-bold uppercase tracking-wider shadow transition-all"
               >
                 {isEn ? "Explore" : "Conhecer"}
                 <ArrowRight className="w-4 h-4" />
@@ -527,13 +541,16 @@ export default function HomeClient({ lang = "pt" }) {
               href={b.link || "#"}
               target={b.link?.startsWith("http") ? "_blank" : undefined}
               rel="noopener noreferrer"
-              className="block w-full max-h-[200px] rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-shadow"
+              aria-label={b.title || "Banner Rota Além das Águas"}
+              className="block w-full h-[160px] sm:h-[200px] rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-shadow"
             >
               <img
-                src={optimizeCloudinaryUrl(b.image, 1200)}
+                src={optimizeCloudinaryUrl(b.image, 960)}
                 alt={b.title || "Banner Rota Além das Águas"}
+                width={1200}
+                height={200}
                 loading="lazy"
-                className="w-full h-full max-h-[200px] object-cover object-center"
+                className="w-full h-full object-cover object-center"
               />
             </a>
           ))}
@@ -541,7 +558,7 @@ export default function HomeClient({ lang = "pt" }) {
 
         {/* 3. SEÇÃO DO VÍDEO HORIZONTAL */}
         <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-14 text-center">
-          <span className="rota-chamada inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-teal-50 border border-teal-200/80 text-teal-700 text-[11px] uppercase tracking-wider mb-3">
+          <span className="rota-chamada inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-teal-50 border border-teal-200/80 text-teal-800 text-[11px] uppercase tracking-wider mb-3">
             <Play className="w-3 h-3 fill-current" />
             {isEn ? "PRESS PLAY" : "DÊ O PLAY"}
           </span>
@@ -549,16 +566,16 @@ export default function HomeClient({ lang = "pt" }) {
           <h2 className="text-2xl sm:text-4xl font-bold text-slate-900 tracking-tight mb-3">
             {isEn ? (
               <>
-                Feel the Energy of <span className="text-teal-600">Our Region</span>
+                Feel the Energy of <span className="text-teal-700">Our Region</span>
               </>
             ) : (
               <>
-                Sinta a Energia da <span className="text-teal-600">Nossa Região</span>
+                Sinta a Energia da <span className="text-teal-700">Nossa Região</span>
               </>
             )}
           </h2>
 
-          <p className="rota-subchamada text-slate-500 text-sm sm:text-base max-w-xl mx-auto mb-8">
+          <p className="rota-subchamada text-slate-600 text-sm sm:text-base max-w-xl mx-auto mb-8">
             {isEn
               ? "Get ready to live unforgettable moments. Watch the video and feel a bit of what awaits you at Rota Além das Águas."
               : "Prepare-se para viver momentos inesquecíveis. Assista ao vídeo e sinta um pouco do que espera por você na Rota Além das Águas."}
@@ -594,6 +611,8 @@ export default function HomeClient({ lang = "pt" }) {
                 <img
                   src={optimizeCloudinaryUrl(homeConfig.promoVideoPoster, 960)}
                   alt="Vídeo Rota Além das Águas"
+                  width={1280}
+                  height={720}
                   loading="lazy"
                   className="w-full h-full object-cover opacity-80 group-hover:scale-105 transition-transform duration-500"
                 />
@@ -611,8 +630,10 @@ export default function HomeClient({ lang = "pt" }) {
         <section className="relative bg-slate-800 text-white py-16 sm:py-20 overflow-hidden">
           {homeConfig.bannerDestinoImg && (
             <img
-              src={optimizeCloudinaryUrl(homeConfig.bannerDestinoImg, 1000)}
+              src={optimizeCloudinaryUrl(homeConfig.bannerDestinoImg, 960)}
               alt=""
+              width={1200}
+              height={400}
               loading="lazy"
               className="absolute inset-0 w-full h-full object-cover opacity-50"
             />
@@ -651,15 +672,15 @@ export default function HomeClient({ lang = "pt" }) {
             <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-2">
               {isEn ? (
                 <>
-                  How to <span className="text-teal-600">Get Here</span>
+                  How to <span className="text-teal-700">Get Here</span>
                 </>
               ) : (
                 <>
-                  Como <span className="text-teal-600">Chegar</span>
+                  Como <span className="text-teal-700">Chegar</span>
                 </>
               )}
             </h2>
-            <p className="rota-subchamada text-xs sm:text-sm text-slate-500">
+            <p className="rota-subchamada text-xs sm:text-sm text-slate-600">
               {isEn
                 ? "Plan your trip and discover the best routes and distances from major capitals."
                 : "Planeje sua viagem e descubra as melhores rotas e distâncias para chegar à nossa região a partir das principais capitais."}
@@ -670,15 +691,15 @@ export default function HomeClient({ lang = "pt" }) {
             <div className="md:col-span-5 space-y-6 relative pl-6 border-l-2 border-teal-200 ml-3">
               {capitalRoutes.map((route) => (
                 <div key={route.city} className="relative">
-                  <span className="w-5 h-5 rounded-full bg-white border-4 border-teal-500 absolute -left-[35px] top-0.5 shadow-sm" />
+                  <span className="w-5 h-5 rounded-full bg-white border-4 border-teal-600 absolute -left-[35px] top-0.5 shadow-sm" />
                   <h3 className="text-base font-bold text-slate-900">
                     {route.city}
                   </h3>
-                  <p className="text-xs font-bold text-teal-600 flex items-center gap-1 mt-0.5">
+                  <p className="text-xs font-bold text-teal-700 flex items-center gap-1 mt-0.5">
                     <MapPin className="w-3.5 h-3.5" />
                     {route.dist}
                   </p>
-                  <p className="text-[11px] text-slate-400 mt-0.5">{route.road}</p>
+                  <p className="text-[11px] text-slate-500 mt-0.5">{route.road}</p>
                 </div>
               ))}
             </div>
@@ -688,6 +709,8 @@ export default function HomeClient({ lang = "pt" }) {
                 <img
                   src={optimizeCloudinaryUrl(homeConfig.mapaComoChegarImg, 900)}
                   alt="Mapa Como Chegar em Caldas Novas, Rio Quente e Piracanjuba"
+                  width={900}
+                  height={600}
                   loading="lazy"
                   className="w-full h-auto rounded-2xl object-contain"
                 />
@@ -700,8 +723,10 @@ export default function HomeClient({ lang = "pt" }) {
         <section className="relative bg-teal-900 text-white py-12 sm:py-14 overflow-hidden">
           {homeConfig.bannerVoosImg && (
             <img
-              src={optimizeCloudinaryUrl(homeConfig.bannerVoosImg, 1000)}
+              src={optimizeCloudinaryUrl(homeConfig.bannerVoosImg, 960)}
               alt=""
+              width={1200}
+              height={320}
               loading="lazy"
               className="absolute inset-0 w-full h-full object-cover opacity-50"
             />
@@ -735,23 +760,23 @@ export default function HomeClient({ lang = "pt" }) {
         <section id="nossa-essencia" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             <div className="lg:col-span-6 space-y-4">
-              <span className="rota-chamada inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-teal-50 border border-teal-200/80 text-teal-700 text-[11px] uppercase tracking-wider">
+              <span className="rota-chamada inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-teal-50 border border-teal-200/80 text-teal-800 text-[11px] uppercase tracking-wider">
                 <Sparkles className="w-3.5 h-3.5" />
                 {essenciaBadge}
               </span>
 
               <h2 className="text-2xl sm:text-4xl font-bold text-slate-900 leading-tight">
                 {essenciaTitleStart}{" "}
-                <span className="text-teal-600">{essenciaTitleHighlight}</span>{" "}
+                <span className="text-teal-700">{essenciaTitleHighlight}</span>{" "}
                 {essenciaTitleEnd}
               </h2>
 
-              <p className="text-sm sm:text-base text-slate-600 leading-relaxed whitespace-pre-line">
+              <p className="text-sm sm:text-base text-slate-700 leading-relaxed whitespace-pre-line">
                 {essenciaP1}
               </p>
 
               {essenciaP2 && (
-                <p className="text-sm sm:text-base text-slate-600 leading-relaxed whitespace-pre-line">
+                <p className="text-sm sm:text-base text-slate-700 leading-relaxed whitespace-pre-line">
                   {essenciaP2}
                 </p>
               )}
@@ -762,6 +787,8 @@ export default function HomeClient({ lang = "pt" }) {
                 <img
                   src={optimizeCloudinaryUrl(homeConfig.essenciaImg, 900)}
                   alt={essenciaBadge}
+                  width={900}
+                  height={600}
                   loading="lazy"
                   className="w-full h-full object-cover"
                 />
@@ -774,10 +801,10 @@ export default function HomeClient({ lang = "pt" }) {
         <section className="bg-white border-t border-slate-200/70 py-14">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-8">
-              <h3 className="text-xs font-bold uppercase tracking-widest text-teal-600">
+              <h3 className="text-xs font-bold uppercase tracking-widest text-teal-700">
                 {isEn ? "PARTNER AGENCIES" : "AGÊNCIAS PARCEIRAS"}
               </h3>
-              <div className="w-8 h-0.5 bg-teal-500 mx-auto mt-1.5 rounded-full" />
+              <div className="w-8 h-0.5 bg-teal-600 mx-auto mt-1.5 rounded-full" />
             </div>
 
             <div className="grid grid-cols-2 md:grid-cols-4 gap-5 mb-14">
@@ -788,8 +815,10 @@ export default function HomeClient({ lang = "pt" }) {
                 >
                   <div className="aspect-[3/2] w-full rounded-xl overflow-hidden bg-slate-50 flex items-center justify-center">
                     <img
-                      src={optimizeCloudinaryUrl(ag.logo, 600)}
+                      src={optimizeCloudinaryUrl(ag.logo, 560)}
                       alt={ag.name}
+                      width={600}
+                      height={400}
                       loading="lazy"
                       className="w-full h-full object-cover"
                     />
@@ -813,7 +842,8 @@ export default function HomeClient({ lang = "pt" }) {
                           target="_blank"
                           rel="noopener noreferrer"
                           onClick={() => trackClick(ag.name, "Agencia WhatsApp", true)}
-                          className="w-8 h-8 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-600 border border-emerald-200/70 flex items-center justify-center transition-colors"
+                          aria-label={`WhatsApp de ${ag.name}`}
+                          className="w-8 h-8 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/70 flex items-center justify-center transition-colors"
                         >
                           <MessageCircle className="w-4 h-4" />
                         </a>
@@ -825,7 +855,8 @@ export default function HomeClient({ lang = "pt" }) {
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={() => trackClick(ag.name, "Agencia Instagram")}
-                        className="w-8 h-8 rounded-full bg-pink-50 hover:bg-pink-100 text-pink-600 border border-pink-200/70 flex items-center justify-center transition-colors"
+                        aria-label={`Instagram de ${ag.name}`}
+                        className="w-8 h-8 rounded-full bg-pink-50 hover:bg-pink-100 text-pink-700 border border-pink-200/70 flex items-center justify-center transition-colors"
                       >
                         <Instagram className="w-4 h-4" />
                       </a>
@@ -836,10 +867,10 @@ export default function HomeClient({ lang = "pt" }) {
             </div>
 
             <div className="text-center mb-8 pt-6 border-t border-slate-100">
-              <h3 className="text-xs font-bold uppercase tracking-widest text-slate-400">
+              <h3 className="text-xs font-bold uppercase tracking-widest text-slate-600">
                 {isEn ? "OFFICIAL SPONSORSHIP" : "PATROCÍNIO OFICIAL"}
               </h3>
-              <div className="w-8 h-0.5 bg-teal-500 mx-auto mt-1.5 rounded-full" />
+              <div className="w-8 h-0.5 bg-teal-600 mx-auto mt-1.5 rounded-full" />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 max-w-4xl mx-auto mb-8">
@@ -849,12 +880,15 @@ export default function HomeClient({ lang = "pt" }) {
                   href={sp.link || homeConfig.anuncieWhatsApp}
                   target="_blank"
                   rel="noopener noreferrer"
+                  aria-label={sp.title || "Patrocínio Oficial - Anuncie Aqui"}
                   className="aspect-[16/9] rounded-2xl bg-white border border-slate-200/90 shadow-sm hover:shadow-md transition-all overflow-hidden flex flex-col items-center justify-center p-4 text-center relative"
                 >
                   {sp.image ? (
                     <img
                       src={optimizeCloudinaryUrl(sp.image, 720)}
                       alt={sp.title}
+                      width={720}
+                      height={405}
                       loading="lazy"
                       className="w-full h-full object-cover"
                     />
@@ -862,9 +896,9 @@ export default function HomeClient({ lang = "pt" }) {
                     <>
                       <p className="text-sm font-bold tracking-tight">
                         <span className="text-blue-900">ANUNCIE </span>
-                        <span className="text-orange-500">AQUI</span>
+                        <span className="text-orange-600">AQUI</span>
                       </p>
-                      <p className="rota-subchamada text-[10px] text-slate-500 mt-1 max-w-[180px]">
+                      <p className="rota-subchamada text-[10px] text-slate-600 mt-1 max-w-[180px]">
                         Sua marca pode estar neste espaço! Alcance milhares de turistas na região.
                       </p>
                     </>
@@ -878,7 +912,7 @@ export default function HomeClient({ lang = "pt" }) {
                 href={homeConfig.anuncieWhatsApp}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold shadow-sm transition-colors"
+                className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition-colors"
               >
                 <MessageCircle className="w-4 h-4" />
                 {isEn ? "Advertise Here" : "Anuncie Aqui"}
@@ -891,10 +925,10 @@ export default function HomeClient({ lang = "pt" }) {
         <section className="bg-slate-50 pt-12 pb-14 border-t border-slate-200/60">
           <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-8">
-              <h3 className="text-xs font-bold uppercase tracking-widest text-slate-400">
+              <h3 className="text-xs font-bold uppercase tracking-widest text-slate-600">
                 {isEn ? "INSTITUTIONAL SUPPORT" : "APOIO"}
               </h3>
-              <div className="w-8 h-0.5 bg-teal-500 mx-auto mt-1.5 rounded-full" />
+              <div className="w-8 h-0.5 bg-teal-600 mx-auto mt-1.5 rounded-full" />
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-5">
@@ -905,16 +939,18 @@ export default function HomeClient({ lang = "pt" }) {
                       <img
                         src={optimizeCloudinaryUrl(sup.logo, 400)}
                         alt={sup.name}
+                        width={160}
+                        height={160}
                         loading="lazy"
                         className="max-h-full max-w-full object-contain"
                       />
                     ) : (
-                      <span className="text-xs font-bold text-slate-400">
+                      <span className="text-xs font-bold text-slate-500">
                         {sup.name}
                       </span>
                     )}
                   </div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 max-w-[140px]">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-600 max-w-[140px]">
                     {sup.name}
                   </span>
                 </div>
@@ -940,6 +976,7 @@ export default function HomeClient({ lang = "pt" }) {
               <span className="text-sm font-bold truncate">{videoModal.title}</span>
               <button
                 onClick={() => setVideoModal(null)}
+                aria-label="Fechar vídeo"
                 className="p-1.5 rounded-full hover:bg-white/10 cursor-pointer"
               >
                 <X className="w-5 h-5" />
