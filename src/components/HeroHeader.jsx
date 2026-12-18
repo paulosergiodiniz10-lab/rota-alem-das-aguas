@@ -19,7 +19,7 @@ export default function HeroHeader({ slides = [], lang = "pt" }) {
       intervalId = setInterval(() => {
         setCurrent((prev) => (prev + 1) % activeSlides.length);
       }, 6000);
-    }, 10000);
+    }, 15000);
 
     return () => {
       clearTimeout(startDelay);
@@ -120,7 +120,7 @@ export default function HeroHeader({ slides = [], lang = "pt" }) {
       </nav>
 
       {/* Slider Cinematográfico com Temas */}
-      <div className="relative min-h-[460px] sm:min-h-[540px] lg:min-h-[600px] flex items-center justify-center overflow-hidden">
+      <div className="relative h-[460px] sm:h-[540px] lg:h-[600px] flex items-center justify-center overflow-hidden">
         {activeSlides.map((item, idx) => (
           <div
             key={item.id || idx}
