@@ -31,7 +31,7 @@ import {
 
 const CACHE_KEY = "rota_home_cache_v1";
 const BRAND_LOGO_WHITE_URL =
-  "https://peru-quetzal-392514.hostingersite.com/wp-content/uploads/2026/12/logo-site-bco.fw_.png";
+  "https://res.cloudinary.com/lk47ibsw/image/upload/f_auto,q_auto,w_400,c_limit/v1797630082/logo-site-cloudinary.fw.png";
 
 function shuffleArray(list) {
   const arr = [...list];
@@ -306,7 +306,7 @@ export default function HomeClient({ lang = "pt" }) {
                     className="relative aspect-[3/2] w-full overflow-hidden bg-slate-100 block"
                   >
                     <img
-                      src={optimizeCloudinaryUrl(item.image, 720)}
+                      src={optimizeCloudinaryUrl(item.image, 640)}
                       alt={name}
                       loading={idx < 3 ? "eager" : "lazy"}
                       decoding="async"
