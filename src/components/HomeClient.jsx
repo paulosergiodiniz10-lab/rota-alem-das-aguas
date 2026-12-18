@@ -33,15 +33,6 @@ const CACHE_KEY = "rota_home_cache_v1";
 const BRAND_LOGO_WHITE_URL =
   "https://res.cloudinary.com/lk47ibsw/image/upload/f_auto,q_auto,w_400,c_limit/v1797630082/logo-site-cloudinary.fw.png";
 
-function shuffleArray(list) {
-  const arr = [...list];
-  for (let i = arr.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [arr[i], arr[j]] = [arr[j], arr[i]];
-  }
-  return arr;
-}
-
 function getYouTubeEmbedUrl(url) {
   if (!url || typeof url !== "string") return null;
   const trimmed = url.trim();
@@ -72,16 +63,14 @@ export default function HomeClient({ lang = "pt" }) {
       if (cachedRaw) {
         const cached = JSON.parse(cachedRaw);
         if (cached.slides?.length) setSlides(cached.slides);
-        if (cached.partners?.length) setPartners(shuffleArray(cached.partners));
+        if (cached.partners?.length) setPartners(cached.partners);
         if (cached.homeConfig) setHomeConfig((prev) => ({ ...prev, ...cached.homeConfig }));
-        if (cached.agencies?.length) setAgencies(shuffleArray(cached.agencies));
+        if (cached.agencies?.length) setAgencies(cached.agencies);
         if (cached.sponsors?.length) setSponsors(cached.sponsors);
         if (cached.supporters?.length) setSupporters(cached.supporters);
-      } else {
-        setPartners((prev) => shuffleArray(prev));
       }
     } catch {
-      setPartners((prev) => shuffleArray(prev));
+      // Mantém dados padrão em caso de erro no storage
     }
 
     async function loadContentParallel() {
@@ -127,9 +116,9 @@ export default function HomeClient({ lang = "pt" }) {
           : DEFAULT_SUPPORTERS;
 
         setSlides(nextSlides);
-        setPartners(shuffleArray(nextPartners));
+        setPartners(nextPartners);
         setHomeConfig(nextConfig);
-        setAgencies(shuffleArray(nextAgencies));
+        setAgencies(nextAgencies);
         setSponsors(nextSponsors);
         setSupporters(nextSupporters);
 
