@@ -113,7 +113,7 @@ export default function HeroHeader({ slides = [], lang = "pt" }) {
       </nav>
 
       {/* Slider Cinematográfico com Temas */}
-      <div className="relative min-h-[460px] sm:min-h-[540px] lg:min-h-[600px] flex items-center justify-center overflow-hidden">
+      <div className="relative h-[460px] sm:h-[540px] lg:h-[600px] flex items-center justify-center overflow-hidden">
         {activeSlides.map((item, idx) => (
           <div
             key={item.id || idx}
@@ -122,7 +122,7 @@ export default function HeroHeader({ slides = [], lang = "pt" }) {
             }`}
           >
             <img
-              src={optimizeCloudinaryUrl(item.image, idx === 0 ? 1200 : 800)}
+              src={optimizeCloudinaryUrl(item.image, idx === 0 ? 960 : 720)}
               alt={lang === "en" ? item.titleEn || item.titlePt : item.titlePt}
               loading={idx === 0 ? "eager" : "lazy"}
               fetchPriority={idx === 0 ? "high" : "auto"}
@@ -134,19 +134,21 @@ export default function HeroHeader({ slides = [], lang = "pt" }) {
         ))}
 
         {/* Conteúdo Central do Slide */}
-        <div className="relative z-20 max-w-4xl mx-auto px-6 py-16 text-center flex flex-col items-center">
-          {badge && (
-            <span className="rota-subchamada px-4 py-1.5 rounded-full bg-teal-900/60 border border-teal-400/40 text-teal-200 text-xs sm:text-sm tracking-wider mb-6 uppercase inline-flex items-center gap-2 backdrop-blur-md shadow-lg">
-              <MapPin className="w-4 h-4 text-teal-300 shrink-0" />
-              {badge}
-            </span>
-          )}
+        <div className="relative z-20 max-w-4xl mx-auto px-6 py-12 text-center flex flex-col items-center">
+          <div className="min-h-[2.25rem] flex items-center justify-center mb-5">
+            {badge && (
+              <span className="rota-subchamada px-4 py-1.5 rounded-full bg-teal-900/60 border border-teal-400/40 text-teal-200 text-xs sm:text-sm tracking-wider uppercase inline-flex items-center gap-2 backdrop-blur-md shadow-lg">
+                <MapPin className="w-4 h-4 text-teal-300 shrink-0" />
+                {badge}
+              </span>
+            )}
+          </div>
 
-          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-bold text-white tracking-tight leading-tight mb-5 drop-shadow-xl">
+          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-bold text-white tracking-tight leading-tight mb-4 drop-shadow-xl line-clamp-2">
             {title}
           </h1>
 
-          <p className="rota-subchamada max-w-2xl text-base sm:text-xl text-teal-50/95 leading-relaxed mb-8 drop-shadow-md">
+          <p className="rota-subchamada max-w-2xl min-h-[2.75rem] sm:min-h-[3.75rem] text-base sm:text-xl text-teal-50/95 leading-relaxed mb-8 drop-shadow-md line-clamp-2">
             {subtitle}
           </p>
 
