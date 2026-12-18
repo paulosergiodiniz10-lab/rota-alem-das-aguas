@@ -3,9 +3,10 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, MapPin } from "lucide-react";
+import { optimizeCloudinaryUrl } from "@/lib/cloudinary";
 
 const HEADER_LOGO_URL =
-  "https://peru-quetzal-392514.hostingersite.com/wp-content/uploads/2026/12/logo-site-bco.fw_.png";
+  "https://res.cloudinary.com/lk47ibsw/image/upload/f_auto,q_auto,w_400,c_limit/v1797630082/logo-site-cloudinary.fw.png";
 
 export default function HeroHeader({ slides = [], lang = "pt" }) {
   const [current, setCurrent] = useState(0);
@@ -47,6 +48,9 @@ export default function HeroHeader({ slides = [], lang = "pt" }) {
             <img
               src={HEADER_LOGO_URL}
               alt="Logo Rota Além das Águas"
+              width={153}
+              height={112}
+              decoding="async"
               className="max-h-16 sm:max-h-20 max-w-[190px] sm:max-w-[230px] w-auto h-auto object-contain"
             />
           </Link>
@@ -81,6 +85,8 @@ export default function HeroHeader({ slides = [], lang = "pt" }) {
               <img
                 src="https://flagcdn.com/w40/br.png"
                 alt="Brasil"
+                width={28}
+                height={20}
                 className="w-6 sm:w-7 h-auto rounded-[3px] shadow"
               />
               <span className="text-xs font-bold hidden sm:inline">PT</span>
@@ -96,6 +102,8 @@ export default function HeroHeader({ slides = [], lang = "pt" }) {
               <img
                 src="https://flagcdn.com/w40/us.png"
                 alt="USA"
+                width={28}
+                height={15}
                 className="w-6 sm:w-7 h-auto rounded-[3px] shadow"
               />
               <span className="text-xs font-bold hidden sm:inline">EN</span>
@@ -114,8 +122,11 @@ export default function HeroHeader({ slides = [], lang = "pt" }) {
             }`}
           >
             <img
-              src={item.image}
+              src={optimizeCloudinaryUrl(item.image, idx === 0 ? 1200 : 800)}
               alt={lang === "en" ? item.titleEn || item.titlePt : item.titlePt}
+              loading={idx === 0 ? "eager" : "lazy"}
+              fetchPriority={idx === 0 ? "high" : "auto"}
+              decoding={idx === 0 ? "sync" : "async"}
               className="w-full h-full object-cover object-center scale-105 transition-transform duration-[6000ms]"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-teal-950/90 via-slate-900/55 to-teal-950/60" />
