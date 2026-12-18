@@ -14,10 +14,17 @@ export default function HeroHeader({ slides = [], lang = "pt" }) {
 
   useEffect(() => {
     if (activeSlides.length <= 1) return;
-    const timer = setInterval(() => {
-      setCurrent((prev) => (prev + 1) % activeSlides.length);
-    }, 6000);
-    return () => clearInterval(timer);
+    let intervalId = null;
+    const startDelay = setTimeout(() => {
+      intervalId = setInterval(() => {
+        setCurrent((prev) => (prev + 1) % activeSlides.length);
+      }, 6000);
+    }, 10000);
+
+    return () => {
+      clearTimeout(startDelay);
+      if (intervalId) clearInterval(intervalId);
+    };
   }, [activeSlides.length]);
 
   const prevSlide = () => {
