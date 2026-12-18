@@ -113,7 +113,7 @@ export default function HeroHeader({ slides = [], lang = "pt" }) {
       </nav>
 
       {/* Slider Cinematográfico com Temas */}
-      <div className="relative h-[460px] sm:h-[540px] lg:h-[600px] flex items-center justify-center overflow-hidden">
+      <div className="relative min-h-[460px] sm:min-h-[540px] lg:min-h-[600px] flex items-center justify-center overflow-hidden">
         {activeSlides.map((item, idx) => (
           <div
             key={item.id || idx}
@@ -124,6 +124,8 @@ export default function HeroHeader({ slides = [], lang = "pt" }) {
             <img
               src={optimizeCloudinaryUrl(item.image, idx === 0 ? 960 : 720)}
               alt={lang === "en" ? item.titleEn || item.titlePt : item.titlePt}
+              width={960}
+              height={600}
               loading={idx === 0 ? "eager" : "lazy"}
               fetchPriority={idx === 0 ? "high" : "auto"}
               decoding={idx === 0 ? "sync" : "async"}
@@ -144,11 +146,11 @@ export default function HeroHeader({ slides = [], lang = "pt" }) {
             )}
           </div>
 
-          <h1 className="min-h-[4.5rem] sm:min-h-[6.25rem] lg:min-h-[7.5rem] flex items-center justify-center text-3xl sm:text-5xl lg:text-6xl font-bold text-white tracking-tight leading-tight mb-4 drop-shadow-xl line-clamp-2">
+          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-bold text-white tracking-tight leading-tight mb-4 drop-shadow-xl line-clamp-2">
             {title}
           </h1>
 
-          <p className="rota-subchamada max-w-2xl min-h-[2.75rem] sm:min-h-[3.75rem] text-base sm:text-xl text-teal-50/95 leading-relaxed mb-8 drop-shadow-md line-clamp-2">
+          <p className="rota-subchamada max-w-2xl text-base sm:text-xl text-teal-50/95 leading-relaxed mb-8 drop-shadow-md line-clamp-2">
             {subtitle}
           </p>
 
