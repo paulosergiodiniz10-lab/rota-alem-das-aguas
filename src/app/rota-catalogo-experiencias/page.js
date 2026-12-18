@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 
 const BRAND_LOGO_WHITE_URL =
-  "https://peru-quetzal-392514.hostingersite.com/wp-content/uploads/2026/12/logo-site-bco.fw_.png";
+  "https://res.cloudinary.com/lk47ibsw/image/upload/f_auto,q_auto,w_400,c_limit/v1797630082/logo-site-cloudinary.fw.png";
 
 export default function CatalogoExperienciasPage() {
   const [partners, setPartners] = useState(DEFAULT_PARTNERS);
@@ -81,6 +81,9 @@ export default function CatalogoExperienciasPage() {
             <img
               src={BRAND_LOGO_WHITE_URL}
               alt="Rota Além das Águas"
+              width={153}
+              height={112}
+              decoding="async"
               className="max-h-12 sm:max-h-14 max-w-[170px] w-auto h-auto object-contain"
             />
           </Link>
@@ -150,6 +153,7 @@ export default function CatalogoExperienciasPage() {
                   src={optimizeCloudinaryUrl(item.image, 640)}
                   alt={item.namePt}
                   loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
                 />
               </Link>
