@@ -58,10 +58,12 @@ export default function HomeClient({ lang = "pt" }) {
   const [playPromoVideo, setPlayPromoVideo] = useState(false);
 
   useEffect(() => {
+    let cachedSnapshot = null;
     try {
       const cachedRaw = localStorage.getItem(CACHE_KEY);
       if (cachedRaw) {
         const cached = JSON.parse(cachedRaw);
+        cachedSnapshot = cached;
         if (cached.slides?.length) setSlides(cached.slides);
         if (cached.partners?.length) setPartners(cached.partners);
         if (cached.homeConfig) setHomeConfig((prev) => ({ ...prev, ...cached.homeConfig }));
@@ -73,22 +75,14 @@ export default function HomeClient({ lang = "pt" }) {
       // Mantém dados padrão em caso de erro no storage
     }
 
-    async function loadContentParallel() {
+    let secondaryTimer = null;
+
+    async function loadPrimaryContent() {
       try {
-        const [
-          slidesSnap,
-          partnersSnap,
-          cfgSnap,
-          agSnap,
-          spSnap,
-          supSnap
-        ] = await Promise.all([
+        const [slidesSnap, partnersSnap, cfgSnap] = await Promise.all([
           getDocs(query(collection(db, "slides"), orderBy("order", "asc"))),
           getDocs(collection(db, "experiencias")),
-          getDoc(doc(db, "config", "home")),
-          getDocs(collection(db, "agencias")),
-          getDocs(collection(db, "patrocinadores")),
-          getDocs(collection(db, "apoio"))
+          getDoc(doc(db, "config", "home"))
         ]);
 
         const nextSlides = !slidesSnap.empty
@@ -103,46 +97,81 @@ export default function HomeClient({ lang = "pt" }) {
           ? { ...DEFAULT_HOME_CONFIG, ...cfgSnap.data() }
           : DEFAULT_HOME_CONFIG;
 
-        const nextAgencies = !agSnap.empty
-          ? agSnap.docs.map((d) => ({ id: d.id, ...d.data() }))
-          : DEFAULT_AGENCIES;
-
-        const nextSponsors = !spSnap.empty
-          ? spSnap.docs.map((d) => ({ id: d.id, ...d.data() }))
-          : DEFAULT_SPONSORS;
-
-        const nextSupporters = !supSnap.empty
-          ? supSnap.docs.map((d) => ({ id: d.id, ...d.data() }))
-          : DEFAULT_SUPPORTERS;
-
         setSlides(nextSlides);
         setPartners(nextPartners);
         setHomeConfig(nextConfig);
-        setAgencies(nextAgencies);
-        setSponsors(nextSponsors);
-        setSupporters(nextSupporters);
 
-        try {
-          localStorage.setItem(
-            CACHE_KEY,
-            JSON.stringify({
-              slides: nextSlides,
-              partners: nextPartners,
-              homeConfig: nextConfig,
-              agencies: nextAgencies,
-              sponsors: nextSponsors,
-              supporters: nextSupporters
-            })
-          );
-        } catch {
-          // Ignora limite de storage
+        secondaryTimer = setTimeout(async () => {
+          try {
+            const [agSnap, spSnap, supSnap] = await Promise.all([
+              getDocs(collection(db, "agencias")),
+              getDocs(collection(db, "patrocinadores")),
+              getDocs(collection(db, "apoio"))
+            ]);
+
+            const nextAgencies = !agSnap.empty
+              ? agSnap.docs.map((d) => ({ id: d.id, ...d.data() }))
+              : DEFAULT_AGENCIES;
+
+            const nextSponsors = !spSnap.empty
+              ? spSnap.docs.map((d) => ({ id: d.id, ...d.data() }))
+              : DEFAULT_SPONSORS;
+
+            const nextSupporters = !supSnap.empty
+              ? supSnap.docs.map((d) => ({ id: d.id, ...d.data() }))
+              : DEFAULT_SUPPORTERS;
+
+            setAgencies(nextAgencies);
+            setSponsors(nextSponsors);
+            setSupporters(nextSupporters);
+
+            try {
+              localStorage.setItem(
+                CACHE_KEY,
+                JSON.stringify({
+                  slides: nextSlides,
+                  partners: nextPartners,
+                  homeConfig: nextConfig,
+                  agencies: nextAgencies,
+                  sponsors: nextSponsors,
+                  supporters: nextSupporters
+                })
+              );
+            } catch {
+              // Ignora limite de storage
+            }
+          } catch {
+            // Mantém dados secundários atuais
+          }
+        }, 400);
+
+        if (!cachedSnapshot) {
+          try {
+            localStorage.setItem(
+              CACHE_KEY,
+              JSON.stringify({
+                slides: nextSlides,
+                partners: nextPartners,
+                homeConfig: nextConfig,
+                agencies: DEFAULT_AGENCIES,
+                sponsors: DEFAULT_SPONSORS,
+                supporters: DEFAULT_SUPPORTERS
+              })
+            );
+          } catch {
+            // Ignora limite de storage
+          }
         }
       } catch {
         // Mantém dados atuais
       }
     }
 
-    loadContentParallel();
+    loadPrimaryContent();
+
+    return () => {
+      if (secondaryTimer) clearTimeout(secondaryTimer);
+    };
   }, []);
 
   const activePartners = useMemo(
@@ -296,7 +325,7 @@ export default function HomeClient({ lang = "pt" }) {
                     className="relative aspect-[3/2] w-full overflow-hidden bg-slate-100 block"
                   >
                     <img
-                      src={optimizeCloudinaryUrl(item.image, 560)}
+                      src={optimizeCloudinaryUrl(item.image, idx < 3 ? 480 : 560)}
                       alt={name}
                       width={660}
                       height={440}
@@ -315,11 +344,11 @@ export default function HomeClient({ lang = "pt" }) {
                         href={detailHref}
                         onClick={() => trackClick(item.namePt, "Saiba Mais")}
                       >
-                        <h3 className="text-base sm:text-lg font-bold text-slate-900 group-hover:text-teal-700 transition-colors mb-1.5">
+                        <h3 className="min-h-[3.25rem] sm:min-h-[3.5rem] text-base sm:text-lg font-bold text-slate-900 group-hover:text-teal-700 transition-colors mb-1.5 line-clamp-2">
                           {name}
                         </h3>
                       </Link>
-                      <p className="text-xs text-slate-600 leading-relaxed line-clamp-3 mb-4">
+                      <p className="min-h-[3.375rem] text-xs text-slate-600 leading-relaxed line-clamp-3 mb-4">
                         {shortDesc}
                       </p>
                     </div>
