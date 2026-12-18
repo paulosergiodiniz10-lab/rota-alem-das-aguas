@@ -5,11 +5,12 @@ import Link from "next/link";
 import { doc, getDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { DEFAULT_FOOTER_CONFIG } from "@/lib/defaultData";
+import { optimizeCloudinaryUrl } from "@/lib/cloudinary";
 import { Instagram, MapPin, Compass } from "lucide-react";
 
 const FOOTER_CACHE_KEY = "rota_footer_cache_v1";
 const FOOTER_LOGO_URL =
-  "https://peru-quetzal-392514.hostingersite.com/wp-content/uploads/2026/12/logo-site-bco.fw_.png";
+  "https://res.cloudinary.com/lk47ibsw/image/upload/f_auto,q_auto,w_400,c_limit/v1797630082/logo-site-cloudinary.fw.png";
 const DEFAULT_TOP_STRIP_URL =
   "https://rotaalemdasaguas.com.br/wp-content/uploads/2026/06/rodape-scaled.jpg";
 
@@ -52,8 +53,14 @@ export default function Footer({ lang = "pt", customConfig = null }) {
   }, [customConfig]);
 
   const baseHome = isEn ? "/en" : "/";
-  const logoSrc = cfg.logoUrl || FOOTER_LOGO_URL;
-  const topStripSrc = cfg.topStripUrl || DEFAULT_TOP_STRIP_URL;
+  const rawLogo = cfg.logoUrl || FOOTER_LOGO_URL;
+  const logoSrc = rawLogo.includes("hostingersite.com")
+    ? FOOTER_LOGO_URL
+    : optimizeCloudinaryUrl(rawLogo, 400);
+  const topStripSrc = optimizeCloudinaryUrl(
+    cfg.topStripUrl || DEFAULT_TOP_STRIP_URL,
+    1200
+  );
 
   return (
     <footer className="bg-teal-950 text-teal-100">
@@ -73,6 +80,10 @@ export default function Footer({ lang = "pt", customConfig = null }) {
             <img
               src={logoSrc}
               alt="Logo Rota Além das Águas"
+              width={153}
+              height={112}
+              loading="lazy"
+              decoding="async"
               className="max-h-20 max-w-[220px] w-auto h-auto object-contain"
             />
             <p className="rota-subchamada text-sm text-teal-200/85 leading-relaxed max-w-sm">
