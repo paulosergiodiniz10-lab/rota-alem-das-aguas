@@ -143,7 +143,7 @@ export default function HomeClient({ lang = "pt" }) {
           } catch {
             // Mantém dados secundários atuais
           }
-        }, 400);
+        }, 600);
 
         if (!cachedSnapshot) {
           try {
@@ -283,7 +283,7 @@ export default function HomeClient({ lang = "pt" }) {
               />
             </div>
 
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 min-h-[38px]">
               {categories.map((cat) => (
                 <button
                   key={cat}
@@ -316,6 +316,7 @@ export default function HomeClient({ lang = "pt" }) {
               return (
                 <article
                   key={item.id}
+                  style={{ contain: "layout" }}
                   className="group bg-white rounded-2xl overflow-hidden border border-slate-200/70 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col"
                 >
                   <Link
