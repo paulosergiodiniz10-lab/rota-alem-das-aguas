@@ -117,7 +117,7 @@ export default function HeroHeader({ slides = [], lang = "pt" }) {
         {activeSlides.map((item, idx) => (
           <div
             key={item.id || idx}
-            className={`absolute inset-0 transition-opacity duration-1000 ${
+            className={`absolute inset-0 transition-opacity duration-700 ${
               idx === current ? "opacity-100 z-10" : "opacity-0 z-0 pointer-events-none"
             }`}
           >
@@ -127,7 +127,7 @@ export default function HeroHeader({ slides = [], lang = "pt" }) {
               loading={idx === 0 ? "eager" : "lazy"}
               fetchPriority={idx === 0 ? "high" : "auto"}
               decoding={idx === 0 ? "sync" : "async"}
-              className="w-full h-full object-cover object-center scale-105 transition-transform duration-[6000ms]"
+              className="w-full h-full object-cover object-center"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-teal-950/90 via-slate-900/55 to-teal-950/60" />
           </div>
@@ -144,7 +144,7 @@ export default function HeroHeader({ slides = [], lang = "pt" }) {
             )}
           </div>
 
-          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-bold text-white tracking-tight leading-tight mb-4 drop-shadow-xl line-clamp-2">
+          <h1 className="min-h-[4.5rem] sm:min-h-[6.25rem] lg:min-h-[7.5rem] flex items-center justify-center text-3xl sm:text-5xl lg:text-6xl font-bold text-white tracking-tight leading-tight mb-4 drop-shadow-xl line-clamp-2">
             {title}
           </h1>
 
